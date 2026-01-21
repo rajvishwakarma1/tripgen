@@ -2,19 +2,18 @@
 
 import { Box, Flex, Text } from '@chakra-ui/react';
 import { usePathname, useRouter } from 'next/navigation';
-import { FiHome, FiPlay, FiBookmark } from 'react-icons/fi';
+import { FiHome, FiCompass, FiHeart } from 'react-icons/fi';
 
 const navItems = [
     { id: 'home', label: 'Home', path: '/', icon: FiHome },
-    { id: 'videos', label: 'Videos', path: '/trending', icon: FiPlay },
-    { id: 'bucketlist', label: 'Bucketlist', path: '/bucketlist', icon: FiBookmark },
+    { id: 'explore', label: 'Explore', path: '/trending', icon: FiCompass },
+    { id: 'saved', label: 'Saved', path: '/bucketlist', icon: FiHeart },
 ];
 
 export default function BottomNav() {
     const pathname = usePathname();
     const router = useRouter();
 
-    // Hide on chat page
     if (pathname === '/chat') return null;
 
     return (
@@ -23,15 +22,14 @@ export default function BottomNav() {
             bottom={0}
             left={0}
             right={0}
-            bg="rgba(10, 15, 31, 0.95)"
-            backdropFilter="blur(16px)"
-            borderTop="1px solid"
-            borderColor="rgba(255, 255, 255, 0.1)"
+            bg="rgba(12, 12, 29, 0.85)"
+            backdropFilter="blur(20px)"
+            borderTop="1px solid rgba(255, 255, 255, 0.05)"
             px={4}
             py={2}
             zIndex={100}
         >
-            <Flex justify="space-around" align="center" maxW="500px" mx="auto">
+            <Flex justify="space-around" align="center" maxW="400px" mx="auto">
                 {navItems.map((item) => {
                     const isActive = pathname === item.path;
                     const IconComponent = item.icon;
@@ -44,20 +42,21 @@ export default function BottomNav() {
                             cursor="pointer"
                             onClick={() => router.push(item.path)}
                             py={2}
-                            px={4}
+                            px={5}
                             borderRadius="xl"
-                            bg={isActive ? 'rgba(124, 58, 237, 0.2)' : 'transparent'}
-                            transition="all 0.2s"
-                            _hover={{ bg: 'rgba(255, 255, 255, 0.05)' }}
+                            transition="all 0.2s ease"
+                            opacity={isActive ? 1 : 0.5}
+                            _hover={{ opacity: 0.8 }}
                         >
                             <IconComponent
-                                size={24}
-                                color={isActive ? '#7c3aed' : 'rgba(255, 255, 255, 0.7)'}
+                                size={20}
+                                color={isActive ? 'rgba(139, 92, 246, 1)' : 'rgba(255, 255, 255, 0.9)'}
                             />
                             <Text
-                                fontSize="xs"
-                                color={isActive ? 'white' : 'rgba(255, 255, 255, 0.7)'}
+                                fontSize="10px"
+                                color={isActive ? 'rgba(139, 92, 246, 1)' : 'rgba(255, 255, 255, 0.9)'}
                                 fontWeight={isActive ? '600' : '400'}
+                                letterSpacing="0.02em"
                             >
                                 {item.label}
                             </Text>

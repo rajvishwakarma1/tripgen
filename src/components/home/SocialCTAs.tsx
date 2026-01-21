@@ -4,7 +4,6 @@ import { useState } from 'react';
 import { Box, Flex, Text, Input } from '@chakra-ui/react';
 import { FaInstagram, FaWhatsapp } from 'react-icons/fa';
 import { FiArrowRight } from 'react-icons/fi';
-import GlassCard from '@/components/ui/GlassCard';
 import { INSTAGRAM_PAGE, WHATSAPP_NUMBER } from '@/lib/constants';
 
 export default function SocialCTAs() {
@@ -15,7 +14,6 @@ export default function SocialCTAs() {
     };
 
     const handleWhatsAppClick = () => {
-        // Opens WhatsApp with pre-filled message
         const message = encodeURIComponent('Hi! I want to share a travel reel for itinerary planning.');
         window.open(`https://wa.me/${WHATSAPP_NUMBER}?text=${message}`, '_blank');
     };
@@ -25,107 +23,122 @@ export default function SocialCTAs() {
             alert('Please enter a reel link');
             return;
         }
-
-        if (!reelLink.includes('instagram.com') && !reelLink.includes('youtube.com') && !reelLink.includes('tiktok.com')) {
-            alert('Please enter a valid video URL (Instagram, YouTube, or TikTok)');
-            return;
-        }
-
-        alert('Processing your reel... We\'ll create a custom itinerary!');
+        alert('Processing your reel...');
         console.log('Processing reel:', reelLink);
     };
 
     return (
-        <Box px={4} mt={4}>
-            <GlassCard>
-                <Flex direction="column" gap={4}>
+        <Box px={5} mt={5}>
+            <Box
+                bg="rgba(255, 255, 255, 0.02)"
+                backdropFilter="blur(20px)"
+                border="1px solid rgba(255, 255, 255, 0.05)"
+                borderRadius="2xl"
+                p={5}
+            >
+                <Flex direction="column" gap={5}>
                     {/* Header */}
                     <Flex direction="column" gap={1}>
-                        <Text fontSize="lg" fontWeight="600" color="white">
-                            Like a travel reel?
+                        <Text fontSize="md" fontWeight="500" color="rgba(255, 255, 255, 0.95)">
+                            Have a travel reel?
                         </Text>
-                        <Text fontSize="sm" color="rgba(255, 255, 255, 0.7)">
-                            Share via IG or Whatsapp and we&apos;ll create a custom itinerary for you
+                        <Text fontSize="sm" color="rgba(255, 255, 255, 0.45)">
+                            Share it and we&apos;ll create your itinerary
                         </Text>
                     </Flex>
 
-                    {/* Social Buttons Row */}
-                    <Flex gap={3} wrap="wrap">
-                        {/* Instagram Button */}
+                    {/* Social Buttons */}
+                    <Flex gap={3}>
+                        {/* Instagram */}
                         <Box
                             as="button"
                             onClick={handleInstagramClick}
-                            bg="linear-gradient(45deg, #f09433 0%, #e6683c 25%, #dc2743 50%, #cc2366 75%, #bc1888 100%)"
+                            flex="1"
+                            bg="rgba(255, 255, 255, 0.04)"
+                            border="1px solid rgba(255, 255, 255, 0.06)"
                             color="white"
-                            borderRadius="full"
-                            px={5}
+                            borderRadius="xl"
                             py={3}
                             display="flex"
                             alignItems="center"
-                            gap={2}
-                            fontWeight="600"
-                            fontSize="sm"
-                            _hover={{ transform: 'scale(1.05)' }}
-                            transition="all 0.2s"
-                            flex="1"
                             justifyContent="center"
-                            minW="140px"
+                            gap={2}
+                            fontWeight="500"
+                            fontSize="sm"
+                            _hover={{
+                                bg: 'rgba(255, 255, 255, 0.08)',
+                                borderColor: 'rgba(255, 255, 255, 0.1)',
+                            }}
+                            transition="all 0.2s ease"
                         >
-                            <FaInstagram size={18} />
-                            Via Instagram
+                            <Box
+                                as="span"
+                                color="#E1306C"
+                            >
+                                <FaInstagram size={18} />
+                            </Box>
+                            Instagram
                         </Box>
 
-                        {/* WhatsApp Button */}
+                        {/* WhatsApp */}
                         <Box
                             as="button"
                             onClick={handleWhatsAppClick}
-                            bg="#25D366"
+                            flex="1"
+                            bg="rgba(255, 255, 255, 0.04)"
+                            border="1px solid rgba(255, 255, 255, 0.06)"
                             color="white"
-                            borderRadius="full"
-                            px={5}
+                            borderRadius="xl"
                             py={3}
                             display="flex"
                             alignItems="center"
-                            gap={2}
-                            fontWeight="600"
-                            fontSize="sm"
-                            _hover={{ transform: 'scale(1.05)', bg: '#20bd5a' }}
-                            transition="all 0.2s"
-                            flex="1"
                             justifyContent="center"
-                            minW="140px"
+                            gap={2}
+                            fontWeight="500"
+                            fontSize="sm"
+                            _hover={{
+                                bg: 'rgba(255, 255, 255, 0.08)',
+                                borderColor: 'rgba(255, 255, 255, 0.1)',
+                            }}
+                            transition="all 0.2s ease"
                         >
-                            <FaWhatsapp size={18} />
-                            Via Whatsapp
+                            <Box
+                                as="span"
+                                color="#25D366"
+                            >
+                                <FaWhatsapp size={18} />
+                            </Box>
+                            WhatsApp
                         </Box>
                     </Flex>
 
-                    {/* Divider with OR */}
-                    <Flex align="center">
-                        <Box flex={1} h="1px" bg="rgba(255, 255, 255, 0.1)" />
-                        <Text fontSize="xs" color="rgba(255, 255, 255, 0.5)" px={3}>
-                            OR paste reel link
+                    {/* Divider */}
+                    <Flex align="center" gap={3}>
+                        <Box flex={1} h="1px" bg="rgba(255, 255, 255, 0.06)" />
+                        <Text fontSize="xs" color="rgba(255, 255, 255, 0.3)">
+                            or paste link
                         </Text>
-                        <Box flex={1} h="1px" bg="rgba(255, 255, 255, 0.1)" />
+                        <Box flex={1} h="1px" bg="rgba(255, 255, 255, 0.06)" />
                     </Flex>
 
-                    {/* Reel Link Input */}
+                    {/* Input */}
                     <Box position="relative">
                         <Input
-                            placeholder="https://instagram.com/reel/..."
+                            placeholder="Paste reel or video link..."
                             value={reelLink}
                             onChange={(e) => setReelLink(e.target.value)}
-                            bg="rgba(255, 255, 255, 0.05)"
-                            border="1px solid"
-                            borderColor="rgba(255, 255, 255, 0.1)"
+                            bg="rgba(255, 255, 255, 0.03)"
+                            border="1px solid rgba(255, 255, 255, 0.06)"
                             borderRadius="xl"
                             color="white"
-                            _placeholder={{ color: 'rgba(255, 255, 255, 0.4)' }}
+                            fontSize="sm"
+                            py={5}
+                            _placeholder={{ color: 'rgba(255, 255, 255, 0.3)' }}
                             _focus={{
-                                borderColor: '#7c3aed',
-                                boxShadow: '0 0 0 1px #7c3aed',
+                                borderColor: 'rgba(139, 92, 246, 0.5)',
+                                boxShadow: '0 0 0 1px rgba(139, 92, 246, 0.2)',
                             }}
-                            pr="50px"
+                            pr="48px"
                         />
                         <Box
                             position="absolute"
@@ -134,23 +147,23 @@ export default function SocialCTAs() {
                             transform="translateY(-50%)"
                             as="button"
                             onClick={handleReelSubmit}
-                            bg="#7c3aed"
+                            bg="rgba(139, 92, 246, 0.8)"
                             color="white"
-                            borderRadius="full"
+                            borderRadius="lg"
                             w={8}
                             h={8}
                             display="flex"
                             alignItems="center"
                             justifyContent="center"
                             cursor="pointer"
-                            _hover={{ bg: '#6d28d9' }}
-                            transition="all 0.2s"
+                            _hover={{ bg: 'rgba(139, 92, 246, 1)' }}
+                            transition="all 0.2s ease"
                         >
                             <FiArrowRight size={14} />
                         </Box>
                     </Box>
                 </Flex>
-            </GlassCard>
+            </Box>
         </Box>
     );
 }

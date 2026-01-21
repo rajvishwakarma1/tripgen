@@ -1,87 +1,48 @@
 'use client';
 
 import { useState, useEffect } from 'react';
-import { Box, Flex, Text, Textarea } from '@chakra-ui/react';
+import { Box, Flex, Text, Textarea, Input, Grid } from '@chakra-ui/react';
 import { useRouter } from 'next/navigation';
-import { FiArrowLeft, FiMessageCircle } from 'react-icons/fi';
-import GlassCard from '@/components/ui/GlassCard';
-import MessageBubble from '@/components/chat/MessageBubble';
-import CompanionSelector from '@/components/chat/CompanionSelector';
-import BudgetInput from '@/components/chat/BudgetInput';
-import ChatInput from '@/components/chat/ChatInput';
+import { FiArrowLeft, FiSend } from 'react-icons/fi';
+import { COMPANION_OPTIONS } from '@/lib/constants';
 
 interface Message {
     id: string;
     text: string;
     isUser: boolean;
-    timestamp: string;
 }
 
 export default function ChatPage() {
     const router = useRouter();
     const [messages, setMessages] = useState<Message[]>([]);
-    const [step, setStep] = useState(0); // 0: initial, 1: companions, 2: budget, 3: notes
+    const [step, setStep] = useState(0);
     const [userQuery, setUserQuery] = useState('');
+    const [inputValue, setInputValue] = useState('');
     const [selectedCompanions, setSelectedCompanions] = useState<string[]>([]);
     const [budget, setBudget] = useState('');
     const [notes, setNotes] = useState('');
-    const [currentTime, setCurrentTime] = useState('');
 
-    useEffect(() => {
-        // Update time on client side only
-        const updateTime = () => {
-            setCurrentTime(
-                new Date().toLocaleTimeString('en-US', {
-                    hour: 'numeric',
-                    minute: '2-digit',
-                    hour12: true,
-                }) + ', ' + new Date().toLocaleDateString('en-US', {
-                    day: 'numeric',
-                    month: 'short',
-                    year: 'numeric',
-                })
-            );
-        };
-        updateTime();
-    }, [step, messages]);
+    const handleSendMessage = () => {
+        if (!inputValue.trim()) return;
 
-    const getCurrentTime = () => {
-        return new Date().toLocaleTimeString('en-US', {
-            hour: 'numeric',
-            minute: '2-digit',
-            hour12: true,
-        }) + ', ' + new Date().toLocaleDateString('en-US', {
-            day: 'numeric',
-            month: 'short',
-            year: 'numeric',
-        });
-    };
-
-    const handleSendMessage = (message: string) => {
         if (step === 0) {
-            setUserQuery(message);
+            setUserQuery(inputValue);
             setMessages([
-                {
-                    id: '1',
-                    text: message,
-                    isUser: true,
-                    timestamp: getCurrentTime(),
-                },
+                { id: '1', text: inputValue, isUser: true },
             ]);
+            setInputValue('');
 
-            // Simulate AI response
             setTimeout(() => {
                 setMessages((prev) => [
                     ...prev,
                     {
                         id: '2',
-                        text: `Great! Let me help you plan "${message}". First, who will you be traveling with?`,
+                        text: `I'd love to help you plan that! Let me gather a few details to create the perfect itinerary.`,
                         isUser: false,
-                        timestamp: getCurrentTime(),
                     },
                 ]);
                 setStep(1);
-            }, 1000);
+            }, 800);
         }
     };
 
@@ -93,126 +54,262 @@ export default function ChatPage() {
 
     const handleSavePreferences = () => {
         router.push('/');
-        // In a real app, this would save to backend and generate itinerary
     };
 
     return (
-        <Box minH="100vh" pb="80px">
+        <Box minH="100vh" bg="linear-gradient(180deg, #0c0c1d 0%, #0a0a16 100%)">
             {/* Header */}
             <Flex
                 align="center"
-                justify="space-between"
-                px={4}
-                py={3}
-                borderBottom="1px solid"
-                borderColor="rgba(255, 255, 255, 0.1)"
-                bg="rgba(10, 15, 31, 0.95)"
-                backdropFilter="blur(16px)"
+                gap={4}
+                px={5}
+                py={4}
+                borderBottom="1px solid rgba(255, 255, 255, 0.05)"
+                bg="rgba(12, 12, 29, 0.9)"
+                backdropFilter="blur(20px)"
                 position="sticky"
                 top={0}
                 zIndex={10}
             >
-                <Flex align="center" gap={3}>
-                    <Box
-                        as="button"
-                        onClick={() => router.back()}
-                        color="white"
-                        p={2}
-                        borderRadius="lg"
-                        _hover={{ bg: 'rgba(255, 255, 255, 0.1)' }}
-                    >
-                        <FiArrowLeft size={20} />
-                    </Box>
-                    <Flex direction="column" gap={0}>
-                        <Text fontWeight="600" color="white">
-                            Plan with TripGen AI
+                <Box
+                    as="button"
+                    onClick={() => router.back()}
+                    color="rgba(255, 255, 255, 0.6)"
+                    p={1}
+                    _hover={{ color: 'white' }}
+                    transition="color 0.2s"
+                >
+                    <FiArrowLeft size={20} />
+                </Box>
+                <Flex direction="column" gap={0}>
+                    <Text fontWeight="500" color="white" fontSize="md">
+                        Plan your trip
+                    </Text>
+                    {userQuery && (
+                        <Text fontSize="xs" color="rgba(139, 92, 246, 0.9)">
+                            {userQuery}
                         </Text>
-                        {userQuery && (
-                            <Text fontSize="xs" color="#7c3aed">
-                                {userQuery}
-                            </Text>
-                        )}
-                    </Flex>
+                    )}
                 </Flex>
-                <FiMessageCircle size={20} color="white" />
             </Flex>
 
             {/* Chat Content */}
-            <Flex direction="column" gap={4} p={4}>
+            <Flex direction="column" gap={4} p={5} pb="100px">
                 {/* Messages */}
                 {messages.map((message) => (
-                    <MessageBubble
+                    <Flex
                         key={message.id}
-                        message={message.text}
-                        isUser={message.isUser}
-                        timestamp={message.timestamp}
-                    />
+                        justify={message.isUser ? 'flex-end' : 'flex-start'}
+                    >
+                        <Box
+                            maxW="85%"
+                            bg={message.isUser
+                                ? 'linear-gradient(135deg, rgba(139, 92, 246, 0.9) 0%, rgba(99, 102, 241, 0.9) 100%)'
+                                : 'rgba(255, 255, 255, 0.04)'
+                            }
+                            border={message.isUser ? 'none' : '1px solid rgba(255, 255, 255, 0.06)'}
+                            borderRadius="2xl"
+                            borderBottomRightRadius={message.isUser ? 'md' : '2xl'}
+                            borderBottomLeftRadius={message.isUser ? '2xl' : 'md'}
+                            px={4}
+                            py={3}
+                        >
+                            <Text color="white" fontSize="sm" lineHeight="1.5">
+                                {message.text}
+                            </Text>
+                        </Box>
+                    </Flex>
                 ))}
 
-                {/* Step-based Forms */}
+                {/* Preferences Form */}
                 {step >= 1 && (
-                    <GlassCard mt={4}>
+                    <Box
+                        bg="rgba(255, 255, 255, 0.02)"
+                        border="1px solid rgba(255, 255, 255, 0.05)"
+                        borderRadius="2xl"
+                        p={5}
+                        mt={2}
+                    >
                         <Flex direction="column" gap={6}>
-                            {/* Companion Selector */}
-                            <CompanionSelector
-                                selected={selectedCompanions}
-                                onSelect={handleCompanionSelect}
-                            />
+                            {/* Companions */}
+                            <Flex direction="column" gap={3}>
+                                <Text fontSize="sm" color="rgba(255, 255, 255, 0.5)">
+                                    Who&apos;s joining you?
+                                </Text>
+                                <Grid templateColumns="repeat(2, 1fr)" gap={2}>
+                                    {COMPANION_OPTIONS.map((option) => {
+                                        const isSelected = selectedCompanions.includes(option.id);
+                                        return (
+                                            <Box
+                                                key={option.id}
+                                                as="button"
+                                                onClick={() => handleCompanionSelect(option.id)}
+                                                bg={isSelected ? 'rgba(139, 92, 246, 0.15)' : 'rgba(255, 255, 255, 0.03)'}
+                                                border="1px solid"
+                                                borderColor={isSelected ? 'rgba(139, 92, 246, 0.4)' : 'rgba(255, 255, 255, 0.06)'}
+                                                borderRadius="xl"
+                                                py={3}
+                                                color="white"
+                                                fontWeight="500"
+                                                fontSize="sm"
+                                                display="flex"
+                                                alignItems="center"
+                                                justifyContent="center"
+                                                gap={2}
+                                                _hover={{
+                                                    bg: isSelected ? 'rgba(139, 92, 246, 0.2)' : 'rgba(255, 255, 255, 0.05)',
+                                                }}
+                                                transition="all 0.2s"
+                                            >
+                                                <Box fontSize="lg">{option.emoji}</Box>
+                                                {option.label}
+                                            </Box>
+                                        );
+                                    })}
+                                </Grid>
+                            </Flex>
 
-                            {/* Budget Input */}
-                            <BudgetInput value={budget} onChange={setBudget} />
-
-                            {/* Additional Notes */}
+                            {/* Budget */}
                             <Flex direction="column" gap={2}>
-                                <Text fontWeight="600" color="white">
-                                    Additional Notes
+                                <Text fontSize="sm" color="rgba(255, 255, 255, 0.5)">
+                                    Budget (INR)
+                                </Text>
+                                <Box position="relative">
+                                    <Box
+                                        position="absolute"
+                                        left={4}
+                                        top="50%"
+                                        transform="translateY(-50%)"
+                                        color="rgba(255, 255, 255, 0.35)"
+                                        fontSize="sm"
+                                        pointerEvents="none"
+                                    >
+                                        ₹
+                                    </Box>
+                                    <Input
+                                        type="number"
+                                        placeholder="Enter amount"
+                                        value={budget}
+                                        onChange={(e) => setBudget(e.target.value)}
+                                        bg="rgba(255, 255, 255, 0.03)"
+                                        border="1px solid rgba(255, 255, 255, 0.06)"
+                                        borderRadius="xl"
+                                        color="white"
+                                        fontSize="sm"
+                                        py={5}
+                                        pl={8}
+                                        _placeholder={{ color: 'rgba(255, 255, 255, 0.3)' }}
+                                        _focus={{
+                                            borderColor: 'rgba(139, 92, 246, 0.5)',
+                                            boxShadow: '0 0 0 1px rgba(139, 92, 246, 0.2)',
+                                        }}
+                                    />
+                                </Box>
+                            </Flex>
+
+                            {/* Notes */}
+                            <Flex direction="column" gap={2}>
+                                <Text fontSize="sm" color="rgba(255, 255, 255, 0.5)">
+                                    Any preferences?
                                 </Text>
                                 <Textarea
-                                    placeholder="Any other preferences?"
+                                    placeholder="E.g., vegetarian food, avoid crowds..."
                                     value={notes}
                                     onChange={(e) => setNotes(e.target.value)}
-                                    bg="rgba(255, 255, 255, 0.05)"
-                                    border="1px solid"
-                                    borderColor="rgba(255, 255, 255, 0.1)"
+                                    bg="rgba(255, 255, 255, 0.03)"
+                                    border="1px solid rgba(255, 255, 255, 0.06)"
                                     borderRadius="xl"
                                     color="white"
-                                    _placeholder={{ color: 'rgba(255, 255, 255, 0.4)' }}
+                                    fontSize="sm"
+                                    _placeholder={{ color: 'rgba(255, 255, 255, 0.3)' }}
                                     _focus={{
-                                        borderColor: '#7c3aed',
-                                        boxShadow: '0 0 0 1px #7c3aed',
+                                        borderColor: 'rgba(139, 92, 246, 0.5)',
+                                        boxShadow: '0 0 0 1px rgba(139, 92, 246, 0.2)',
                                     }}
                                     rows={3}
+                                    resize="none"
                                 />
                             </Flex>
 
                             {/* Save Button */}
                             <Box
                                 as="button"
-                                bg="rgba(255, 255, 255, 0.1)"
+                                bg="linear-gradient(135deg, rgba(139, 92, 246, 0.9) 0%, rgba(99, 102, 241, 0.9) 100%)"
                                 color="white"
                                 borderRadius="xl"
                                 py={4}
-                                fontWeight="600"
-                                _hover={{ bg: 'rgba(255, 255, 255, 0.2)' }}
+                                fontWeight="500"
+                                fontSize="sm"
+                                border="1px solid rgba(255, 255, 255, 0.1)"
+                                _hover={{
+                                    transform: 'translateY(-1px)',
+                                    boxShadow: '0 8px 30px rgba(139, 92, 246, 0.25)',
+                                }}
                                 transition="all 0.2s"
                                 onClick={handleSavePreferences}
                             >
-                                Save preferences
+                                Generate itinerary
                             </Box>
                         </Flex>
-                    </GlassCard>
-                )}
-
-                {/* Timestamp */}
-                {step >= 1 && currentTime && (
-                    <Text fontSize="xs" color="rgba(255, 255, 255, 0.5)" textAlign="center">
-                        {currentTime}
-                    </Text>
+                    </Box>
                 )}
             </Flex>
 
-            {/* Chat Input */}
-            {step === 0 && <ChatInput onSend={handleSendMessage} />}
+            {/* Input */}
+            {step === 0 && (
+                <Box
+                    position="fixed"
+                    bottom={0}
+                    left={0}
+                    right={0}
+                    bg="rgba(12, 12, 29, 0.9)"
+                    backdropFilter="blur(20px)"
+                    borderTop="1px solid rgba(255, 255, 255, 0.05)"
+                    p={4}
+                >
+                    <Flex maxW="600px" mx="auto" position="relative">
+                        <Input
+                            value={inputValue}
+                            onChange={(e) => setInputValue(e.target.value)}
+                            onKeyPress={(e) => e.key === 'Enter' && handleSendMessage()}
+                            placeholder="Where do you want to go?"
+                            bg="rgba(255, 255, 255, 0.03)"
+                            border="1px solid rgba(255, 255, 255, 0.06)"
+                            borderRadius="xl"
+                            color="white"
+                            fontSize="sm"
+                            py={6}
+                            _placeholder={{ color: 'rgba(255, 255, 255, 0.35)' }}
+                            _focus={{
+                                borderColor: 'rgba(139, 92, 246, 0.5)',
+                                boxShadow: '0 0 0 1px rgba(139, 92, 246, 0.2)',
+                            }}
+                            pr="50px"
+                        />
+                        <Box
+                            position="absolute"
+                            right={2}
+                            top="50%"
+                            transform="translateY(-50%)"
+                            as="button"
+                            onClick={handleSendMessage}
+                            bg="rgba(139, 92, 246, 0.8)"
+                            color="white"
+                            borderRadius="lg"
+                            w={9}
+                            h={9}
+                            display="flex"
+                            alignItems="center"
+                            justifyContent="center"
+                            cursor="pointer"
+                            _hover={{ bg: 'rgba(139, 92, 246, 1)' }}
+                            transition="all 0.2s"
+                        >
+                            <FiSend size={14} />
+                        </Box>
+                    </Flex>
+                </Box>
+            )}
         </Box>
     );
 }

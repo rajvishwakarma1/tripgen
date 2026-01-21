@@ -1,18 +1,18 @@
 'use client';
 
-import { Box, VStack } from '@chakra-ui/react';
+import { Box, Flex } from '@chakra-ui/react';
 import HeroSection from '@/components/home/HeroSection';
 import QueryCarousel from '@/components/home/QueryCarousel';
 import SocialCTAs from '@/components/home/SocialCTAs';
 
 export default function Home() {
   return (
-    <Box>
+    <Box pb={24}>
       <HeroSection />
-      <VStack spacing={4} pb={8}>
+      <Flex direction="column" gap={4}>
         <QueryCarousel />
         <SocialCTAs />
-      </VStack>
+      </Flex>
     </Box>
   );
 }

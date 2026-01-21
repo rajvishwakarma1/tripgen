@@ -1,6 +1,6 @@
 'use client';
 
-import { SimpleGrid } from '@chakra-ui/react';
+import { Box, Grid } from '@chakra-ui/react';
 import VideoCard from './VideoCard';
 
 interface Video {
@@ -18,7 +18,7 @@ interface VideoGridProps {
 
 export default function VideoGrid({ videos, onVideoClick }: VideoGridProps) {
     return (
-        <SimpleGrid columns={2} spacing={3}>
+        <Grid templateColumns="repeat(2, 1fr)" gap={3}>
             {videos.map((video) => (
                 <VideoCard
                     key={video.id}
@@ -29,6 +29,6 @@ export default function VideoGrid({ videos, onVideoClick }: VideoGridProps) {
                     onClick={() => onVideoClick?.(video)}
                 />
             ))}
-        </SimpleGrid>
+        </Grid>
     );
 }

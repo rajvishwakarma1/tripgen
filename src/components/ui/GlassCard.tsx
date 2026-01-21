@@ -9,12 +9,11 @@ interface GlassCardProps extends BoxProps {
 export default function GlassCard({ children, ...props }: GlassCardProps) {
     return (
         <Box
-            bg="rgba(255, 255, 255, 0.05)"
-            backdropFilter="blur(16px)"
-            border="1px solid"
-            borderColor="rgba(255, 255, 255, 0.1)"
+            bg="rgba(255, 255, 255, 0.02)"
+            backdropFilter="blur(20px)"
+            border="1px solid rgba(255, 255, 255, 0.05)"
             borderRadius="2xl"
-            p={6}
+            p={5}
             {...props}
         >
             {children}

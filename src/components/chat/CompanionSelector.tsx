@@ -1,6 +1,6 @@
 'use client';
 
-import { Box, Flex, Text, SimpleGrid } from '@chakra-ui/react';
+import { Box, Flex, Text, Grid } from '@chakra-ui/react';
 import { COMPANION_OPTIONS } from '@/lib/constants';
 
 interface CompanionSelectorProps {
@@ -14,7 +14,7 @@ export default function CompanionSelector({ selected, onSelect }: CompanionSelec
             <Text color="rgba(255, 255, 255, 0.7)" fontSize="sm">
                 Select one or more
             </Text>
-            <SimpleGrid columns={2} gap={3}>
+            <Grid templateColumns="repeat(2, 1fr)" gap={3}>
                 {COMPANION_OPTIONS.map((option) => {
                     const isSelected = selected.includes(option.id);
                     return (
@@ -45,7 +45,7 @@ export default function CompanionSelector({ selected, onSelect }: CompanionSelec
                         </Box>
                     );
                 })}
-            </SimpleGrid>
+            </Grid>
         </Flex>
     );
 }

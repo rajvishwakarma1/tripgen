@@ -3,10 +3,8 @@
 import { useState, useEffect } from 'react';
 import { Box, Flex, Text } from '@chakra-ui/react';
 import { useRouter } from 'next/navigation';
-import { FiPlus } from 'react-icons/fi';
+import { FiArrowRight } from 'react-icons/fi';
 import { SAMPLE_QUERIES } from '@/lib/constants';
-import GlassCard from '@/components/ui/GlassCard';
-import GradientButton from '@/components/ui/GradientButton';
 
 export default function QueryCarousel() {
     const [currentIndex, setCurrentIndex] = useState(0);
@@ -15,73 +13,105 @@ export default function QueryCarousel() {
     useEffect(() => {
         const interval = setInterval(() => {
             setCurrentIndex((prev) => (prev + 1) % SAMPLE_QUERIES.length);
-        }, 4000);
+        }, 5000);
         return () => clearInterval(interval);
     }, []);
 
     return (
-        <Box px={4}>
-            <GlassCard>
-                <Flex direction="column" gap={4} align="center">
+        <Box px={5}>
+            {/* Card */}
+            <Box
+                bg="rgba(255, 255, 255, 0.03)"
+                backdropFilter="blur(20px)"
+                border="1px solid rgba(255, 255, 255, 0.06)"
+                borderRadius="2xl"
+                p={6}
+                position="relative"
+                overflow="hidden"
+            >
+                {/* Subtle gradient accent */}
+                <Box
+                    position="absolute"
+                    top="-50%"
+                    right="-20%"
+                    w="200px"
+                    h="200px"
+                    bg="radial-gradient(circle, rgba(139, 92, 246, 0.08) 0%, transparent 70%)"
+                    pointerEvents="none"
+                />
+
+                <Flex direction="column" gap={5} position="relative">
+                    {/* Label */}
                     <Text
-                        fontSize="sm"
-                        color="rgba(255, 255, 255, 0.7)"
-                        textAlign="center"
+                        fontSize="xs"
+                        color="rgba(255, 255, 255, 0.4)"
+                        textTransform="uppercase"
+                        letterSpacing="0.1em"
+                        fontWeight="500"
                     >
-                        Ask custom questions like
+                        Try asking
                     </Text>
 
                     {/* Query Display */}
-                    <Box
-                        minH="60px"
-                        display="flex"
-                        alignItems="center"
-                        justifyContent="center"
-                    >
+                    <Box minH="56px" display="flex" alignItems="center">
                         <Text
                             fontSize={{ base: 'lg', md: 'xl' }}
-                            fontWeight="600"
-                            color="white"
-                            textAlign="center"
+                            fontWeight="500"
+                            color="rgba(255, 255, 255, 0.95)"
+                            lineHeight="1.4"
                             key={currentIndex}
                             css={{
-                                animation: 'fadeIn 0.5s ease-in-out',
-                                '@keyframes fadeIn': {
-                                    from: { opacity: 0, transform: 'translateY(10px)' },
-                                    to: { opacity: 1, transform: 'translateY(0)' },
-                                },
+                                animation: 'fadeInUp 0.4s ease-out',
                             }}
                         >
-                            {SAMPLE_QUERIES[currentIndex]}
+                            &ldquo;{SAMPLE_QUERIES[currentIndex]}&rdquo;
                         </Text>
                     </Box>
 
                     {/* Pagination Dots */}
-                    <Flex gap={2} py={2}>
+                    <Flex gap={2} justify="center">
                         {SAMPLE_QUERIES.map((_, index) => (
                             <Box
                                 key={index}
-                                w={2}
-                                h={2}
+                                w={index === currentIndex ? '20px' : '6px'}
+                                h="6px"
                                 borderRadius="full"
-                                bg={index === currentIndex ? 'white' : 'rgba(255, 255, 255, 0.3)'}
+                                bg={index === currentIndex ? 'rgba(139, 92, 246, 0.8)' : 'rgba(255, 255, 255, 0.15)'}
                                 cursor="pointer"
                                 onClick={() => setCurrentIndex(index)}
-                                transition="all 0.2s"
+                                transition="all 0.3s ease"
                             />
                         ))}
                     </Flex>
 
                     {/* CTA Button */}
-                    <GradientButton
-                        w="full"
+                    <Box
+                        as="button"
                         onClick={() => router.push('/chat')}
+                        bg="linear-gradient(135deg, rgba(139, 92, 246, 0.9) 0%, rgba(99, 102, 241, 0.9) 100%)"
+                        color="white"
+                        borderRadius="xl"
+                        py={4}
+                        px={6}
+                        fontWeight="500"
+                        fontSize="md"
+                        display="flex"
+                        alignItems="center"
+                        justifyContent="center"
+                        gap={2}
+                        mt={2}
+                        border="1px solid rgba(255, 255, 255, 0.1)"
+                        _hover={{
+                            transform: 'translateY(-1px)',
+                            boxShadow: '0 8px 30px rgba(139, 92, 246, 0.25)',
+                        }}
+                        transition="all 0.2s ease"
                     >
-                        <FiPlus style={{ marginRight: '8px' }} />
-                        Plan now with TripGen
-                    </GradientButton>
+                        Start planning
+                        <FiArrowRight size={16} />
+                    </Box>
                 </Flex>
-            </GlassCard>
+            </Box>
         </Box>
     );
 }
