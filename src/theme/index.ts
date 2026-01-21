@@ -1,4 +1,4 @@
-// Theme configuration for TripGen
+// Theme configuration for Trippy AI
 // Colors and styling are applied via providers.tsx using Chakra UI v3 system
 
 export const themeColors = {

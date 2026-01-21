@@ -1,9 +1,9 @@
 'use client';
 
-import { useState, useEffect } from 'react';
+import { useState } from 'react';
 import { Box, Flex, Text, Textarea, Input, Grid } from '@chakra-ui/react';
 import { useRouter } from 'next/navigation';
-import { FiArrowLeft, FiSend } from 'react-icons/fi';
+import { FiArrowLeft, FiSend, FiLoader } from 'react-icons/fi';
 import { COMPANION_OPTIONS } from '@/lib/constants';
 
 interface Message {
@@ -15,45 +15,96 @@ interface Message {
 export default function ChatPage() {
     const router = useRouter();
     const [messages, setMessages] = useState<Message[]>([]);
-    const [step, setStep] = useState(0);
+    const [step, setStep] = useState(0); // 0: initial query, 1: preferences, 2: generating, 3: result
     const [userQuery, setUserQuery] = useState('');
     const [inputValue, setInputValue] = useState('');
     const [selectedCompanions, setSelectedCompanions] = useState<string[]>([]);
     const [budget, setBudget] = useState('');
     const [notes, setNotes] = useState('');
+    const [isLoading, setIsLoading] = useState(false);
 
-    const handleSendMessage = () => {
-        if (!inputValue.trim()) return;
+    const callGeminiAPI = async (message: string, context?: object) => {
+        try {
+            const response = await fetch('/api/chat', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ message, context }),
+            });
 
-        if (step === 0) {
-            setUserQuery(inputValue);
-            setMessages([
-                { id: '1', text: inputValue, isUser: true },
-            ]);
-            setInputValue('');
+            if (!response.ok) {
+                throw new Error('API request failed');
+            }
 
-            setTimeout(() => {
-                setMessages((prev) => [
-                    ...prev,
-                    {
-                        id: '2',
-                        text: `I'd love to help you plan that! Let me gather a few details to create the perfect itinerary.`,
-                        isUser: false,
-                    },
-                ]);
-                setStep(1);
-            }, 800);
+            const data = await response.json();
+            return data.response;
+        } catch (error) {
+            console.error('API error:', error);
+            return "I'm having trouble connecting right now. Please try again in a moment!";
         }
     };
 
+    const handleSendMessage = async () => {
+        if (!inputValue.trim() || isLoading) return;
+
+        const userMessage = inputValue.trim();
+        setUserQuery(userMessage);
+        setMessages([{ id: '1', text: userMessage, isUser: true }]);
+        setInputValue('');
+        setIsLoading(true);
+
+        // Get initial response from AI
+        const aiResponse = await callGeminiAPI(
+            `The user wants to plan: "${userMessage}". Ask them a brief follow-up question about who they're traveling with, their budget, or any preferences. Keep it conversational and short (1-2 sentences).`
+        );
+
+        setMessages(prev => [
+            ...prev,
+            { id: '2', text: aiResponse, isUser: false }
+        ]);
+        setIsLoading(false);
+        setStep(1);
+    };
+
     const handleCompanionSelect = (id: string) => {
-        setSelectedCompanions((prev) =>
-            prev.includes(id) ? prev.filter((c) => c !== id) : [...prev, id]
+        setSelectedCompanions(prev =>
+            prev.includes(id) ? prev.filter(c => c !== id) : [...prev, id]
         );
     };
 
-    const handleSavePreferences = () => {
-        router.push('/');
+    const handleGenerateItinerary = async () => {
+        setIsLoading(true);
+        setStep(2);
+
+        const companions = selectedCompanions
+            .map(id => COMPANION_OPTIONS.find(o => o.id === id)?.label)
+            .filter(Boolean);
+
+        const context = {
+            destination: userQuery,
+            companions,
+            budget,
+            notes,
+        };
+
+        setMessages(prev => [
+            ...prev,
+            { id: '3', text: `Creating your personalized itinerary for "${userQuery}"...`, isUser: false }
+        ]);
+
+        const itinerary = await callGeminiAPI(
+            `Create a detailed day-by-day travel itinerary for: ${userQuery}. 
+             Include specific places to visit, restaurants, activities, and estimated costs.
+             Make it practical and exciting!`,
+            context
+        );
+
+        setMessages(prev => [
+            ...prev.slice(0, -1), // Remove "Creating..." message
+            { id: '4', text: itinerary, isUser: false }
+        ]);
+
+        setIsLoading(false);
+        setStep(3);
     };
 
     return (
@@ -114,15 +165,38 @@ export default function ChatPage() {
                             px={4}
                             py={3}
                         >
-                            <Text color="white" fontSize="sm" lineHeight="1.5">
+                            <Text
+                                color="white"
+                                fontSize="sm"
+                                lineHeight="1.6"
+                                whiteSpace="pre-wrap"
+                            >
                                 {message.text}
                             </Text>
                         </Box>
                     </Flex>
                 ))}
 
+                {/* Loading indicator */}
+                {isLoading && (
+                    <Flex align="center" gap={2} color="rgba(255, 255, 255, 0.5)">
+                        <Box
+                            css={{
+                                animation: 'spin 1s linear infinite',
+                                '@keyframes spin': {
+                                    from: { transform: 'rotate(0deg)' },
+                                    to: { transform: 'rotate(360deg)' },
+                                },
+                            }}
+                        >
+                            <FiLoader size={16} />
+                        </Box>
+                        <Text fontSize="sm">Trippy AI is thinking...</Text>
+                    </Flex>
+                )}
+
                 {/* Preferences Form */}
-                {step >= 1 && (
+                {step === 1 && !isLoading && (
                     <Box
                         bg="rgba(255, 255, 255, 0.02)"
                         border="1px solid rgba(255, 255, 255, 0.05)"
@@ -213,7 +287,7 @@ export default function ChatPage() {
                                     Any preferences?
                                 </Text>
                                 <Textarea
-                                    placeholder="E.g., vegetarian food, avoid crowds..."
+                                    placeholder="E.g., vegetarian food, adventure activities, cultural experiences..."
                                     value={notes}
                                     onChange={(e) => setNotes(e.target.value)}
                                     bg="rgba(255, 255, 255, 0.03)"
@@ -231,7 +305,7 @@ export default function ChatPage() {
                                 />
                             </Flex>
 
-                            {/* Save Button */}
+                            {/* Generate Button */}
                             <Box
                                 as="button"
                                 bg="linear-gradient(135deg, rgba(139, 92, 246, 0.9) 0%, rgba(99, 102, 241, 0.9) 100%)"
@@ -246,11 +320,39 @@ export default function ChatPage() {
                                     boxShadow: '0 8px 30px rgba(139, 92, 246, 0.25)',
                                 }}
                                 transition="all 0.2s"
-                                onClick={handleSavePreferences}
+                                onClick={handleGenerateItinerary}
+                                opacity={isLoading ? 0.5 : 1}
+                                pointerEvents={isLoading ? 'none' : 'auto'}
                             >
-                                Generate itinerary
+                                ✨ Generate my itinerary
                             </Box>
                         </Flex>
+                    </Box>
+                )}
+
+                {/* New Trip Button (after generation) */}
+                {step === 3 && (
+                    <Box
+                        as="button"
+                        bg="rgba(255, 255, 255, 0.05)"
+                        border="1px solid rgba(255, 255, 255, 0.1)"
+                        color="white"
+                        borderRadius="xl"
+                        py={4}
+                        fontWeight="500"
+                        fontSize="sm"
+                        _hover={{ bg: 'rgba(255, 255, 255, 0.1)' }}
+                        transition="all 0.2s"
+                        onClick={() => {
+                            setMessages([]);
+                            setStep(0);
+                            setUserQuery('');
+                            setSelectedCompanions([]);
+                            setBudget('');
+                            setNotes('');
+                        }}
+                    >
+                        Plan another trip
                     </Box>
                 )}
             </Flex>
@@ -285,6 +387,8 @@ export default function ChatPage() {
                                 boxShadow: '0 0 0 1px rgba(139, 92, 246, 0.2)',
                             }}
                             pr="50px"
+                            opacity={isLoading ? 0.5 : 1}
+                            pointerEvents={isLoading ? 'none' : 'auto'}
                         />
                         <Box
                             position="absolute"
@@ -301,8 +405,9 @@ export default function ChatPage() {
                             display="flex"
                             alignItems="center"
                             justifyContent="center"
-                            cursor="pointer"
-                            _hover={{ bg: 'rgba(139, 92, 246, 1)' }}
+                            cursor={isLoading ? 'not-allowed' : 'pointer'}
+                            opacity={isLoading ? 0.5 : 1}
+                            _hover={{ bg: isLoading ? undefined : 'rgba(139, 92, 246, 1)' }}
                             transition="all 0.2s"
                         >
                             <FiSend size={14} />

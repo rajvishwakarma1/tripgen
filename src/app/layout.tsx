@@ -10,8 +10,8 @@ const inter = Inter({
 });
 
 export const metadata: Metadata = {
-  title: "TripGen - Your AI Travel Buddy",
-  description: "Plan your next adventure with TripGen, your personalized AI travel planning assistant.",
+  title: "Trippy AI - Your AI Travel Buddy",
+  description: "Plan your next adventure with Trippy AI, your personalized AI travel planning assistant.",
 };
 
 export default function RootLayout({

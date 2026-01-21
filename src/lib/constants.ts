@@ -69,7 +69,7 @@ export const COMPANION_OPTIONS = [
 ];
 
 // App branding
-export const APP_NAME = 'TripGen';
+export const APP_NAME = 'Trippy AI';
 export const APP_TAGLINE = 'Your AI travel buddy!';
-export const INSTAGRAM_PAGE = 'https://instagram.com/tripgen';
+export const INSTAGRAM_PAGE = 'https://instagram.com/trippyai';
 export const WHATSAPP_NUMBER = '919876543210'; // Replace with your actual WhatsApp business number
