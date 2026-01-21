@@ -28,140 +28,81 @@ export default function SocialCTAs() {
     };
 
     return (
-        <Box px={5} mt={5}>
+        <Box px={4} mt={6}>
+            {/* Main Card */}
             <Box
-                bg="rgba(255, 255, 255, 0.02)"
+                bg="rgba(255, 255, 255, 0.05)"
                 backdropFilter="blur(20px)"
-                border="1px solid rgba(255, 255, 255, 0.05)"
+                border="1px solid rgba(255, 255, 255, 0.1)"
                 borderRadius="2xl"
                 p={5}
             >
-                <Flex direction="column" gap={5}>
-                    {/* Header */}
-                    <Flex direction="column" gap={1}>
-                        <Text fontSize="md" fontWeight="500" color="rgba(255, 255, 255, 0.95)">
-                            Have a travel reel?
+                <Flex gap={4} align="flex-start">
+                    {/* Left Content */}
+                    <Flex direction="column" gap={2} flex={1}>
+                        <Text fontSize="lg" fontWeight="600" color="white">
+                            Like a travel reel?
                         </Text>
-                        <Text fontSize="sm" color="rgba(255, 255, 255, 0.45)">
-                            Share it and we&apos;ll create your itinerary
+                        <Text fontSize="sm" color="rgba(255, 255, 255, 0.6)" lineHeight="1.5">
+                            Share via <Text as="span" fontWeight="600">IG</Text> or{' '}
+                            <Text as="span" fontWeight="600">Whatsapp</Text>
+                            <br />
+                            and we will create a custom itinerary for you
                         </Text>
                     </Flex>
 
-                    {/* Social Buttons */}
-                    <Flex gap={3}>
-                        {/* Instagram */}
+                    {/* Right Buttons */}
+                    <Flex direction="column" gap={2}>
+                        {/* Instagram Button */}
                         <Box
                             as="button"
                             onClick={handleInstagramClick}
-                            flex="1"
-                            bg="rgba(255, 255, 255, 0.04)"
-                            border="1px solid rgba(255, 255, 255, 0.06)"
+                            bg="rgba(196, 48, 89, 0.15)"
+                            border="1px solid rgba(196, 48, 89, 0.3)"
                             color="white"
-                            borderRadius="xl"
-                            py={3}
+                            borderRadius="full"
+                            px={4}
+                            py={2.5}
                             display="flex"
                             alignItems="center"
-                            justifyContent="center"
                             gap={2}
                             fontWeight="500"
                             fontSize="sm"
                             _hover={{
-                                bg: 'rgba(255, 255, 255, 0.08)',
-                                borderColor: 'rgba(255, 255, 255, 0.1)',
+                                bg: 'rgba(196, 48, 89, 0.25)',
                             }}
-                            transition="all 0.2s ease"
+                            transition="all 0.2s"
+                            whiteSpace="nowrap"
                         >
-                            <Box
-                                as="span"
-                                color="#E1306C"
-                            >
-                                <FaInstagram size={18} />
-                            </Box>
-                            Instagram
+                            <FaInstagram size={16} color="#E1306C" />
+                            Via Instagram
                         </Box>
 
-                        {/* WhatsApp */}
+                        {/* WhatsApp Button */}
                         <Box
                             as="button"
                             onClick={handleWhatsAppClick}
-                            flex="1"
-                            bg="rgba(255, 255, 255, 0.04)"
-                            border="1px solid rgba(255, 255, 255, 0.06)"
+                            bg="rgba(37, 211, 102, 0.1)"
+                            border="1px solid rgba(37, 211, 102, 0.25)"
                             color="white"
-                            borderRadius="xl"
-                            py={3}
+                            borderRadius="full"
+                            px={4}
+                            py={2.5}
                             display="flex"
                             alignItems="center"
-                            justifyContent="center"
                             gap={2}
                             fontWeight="500"
                             fontSize="sm"
                             _hover={{
-                                bg: 'rgba(255, 255, 255, 0.08)',
-                                borderColor: 'rgba(255, 255, 255, 0.1)',
+                                bg: 'rgba(37, 211, 102, 0.2)',
                             }}
-                            transition="all 0.2s ease"
+                            transition="all 0.2s"
+                            whiteSpace="nowrap"
                         >
-                            <Box
-                                as="span"
-                                color="#25D366"
-                            >
-                                <FaWhatsapp size={18} />
-                            </Box>
-                            WhatsApp
+                            <FaWhatsapp size={16} color="#25D366" />
+                            Via Whatsapp
                         </Box>
                     </Flex>
-
-                    {/* Divider */}
-                    <Flex align="center" gap={3}>
-                        <Box flex={1} h="1px" bg="rgba(255, 255, 255, 0.06)" />
-                        <Text fontSize="xs" color="rgba(255, 255, 255, 0.3)">
-                            or paste link
-                        </Text>
-                        <Box flex={1} h="1px" bg="rgba(255, 255, 255, 0.06)" />
-                    </Flex>
-
-                    {/* Input */}
-                    <Box position="relative">
-                        <Input
-                            placeholder="Paste reel or video link..."
-                            value={reelLink}
-                            onChange={(e) => setReelLink(e.target.value)}
-                            bg="rgba(255, 255, 255, 0.03)"
-                            border="1px solid rgba(255, 255, 255, 0.06)"
-                            borderRadius="xl"
-                            color="white"
-                            fontSize="sm"
-                            py={5}
-                            _placeholder={{ color: 'rgba(255, 255, 255, 0.3)' }}
-                            _focus={{
-                                borderColor: 'rgba(139, 92, 246, 0.5)',
-                                boxShadow: '0 0 0 1px rgba(139, 92, 246, 0.2)',
-                            }}
-                            pr="48px"
-                        />
-                        <Box
-                            position="absolute"
-                            right={2}
-                            top="50%"
-                            transform="translateY(-50%)"
-                            as="button"
-                            onClick={handleReelSubmit}
-                            bg="rgba(139, 92, 246, 0.8)"
-                            color="white"
-                            borderRadius="lg"
-                            w={8}
-                            h={8}
-                            display="flex"
-                            alignItems="center"
-                            justifyContent="center"
-                            cursor="pointer"
-                            _hover={{ bg: 'rgba(139, 92, 246, 1)' }}
-                            transition="all 0.2s ease"
-                        >
-                            <FiArrowRight size={14} />
-                        </Box>
-                    </Box>
                 </Flex>
             </Box>
         </Box>

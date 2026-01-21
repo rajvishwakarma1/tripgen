@@ -1,7 +1,7 @@
 'use client';
 
 import { Box, Flex, Text, Image } from '@chakra-ui/react';
-import { FiPlay, FiHeart } from 'react-icons/fi';
+import { FiPlay } from 'react-icons/fi';
 
 interface VideoCardProps {
     thumbnail: string;
@@ -14,22 +14,20 @@ interface VideoCardProps {
 export default function VideoCard({ thumbnail, title, location, likes, onClick }: VideoCardProps) {
     return (
         <Box
-            position="relative"
-            borderRadius="xl"
-            overflow="hidden"
             cursor="pointer"
             onClick={onClick}
-            transition="all 0.25s ease"
+            transition="all 0.2s ease"
             _hover={{
                 transform: 'scale(1.02)',
-                '& .play-button': {
-                    opacity: 1,
-                    transform: 'translate(-50%, -50%) scale(1)',
-                }
             }}
         >
             {/* Thumbnail */}
-            <Box position="relative" style={{ aspectRatio: '9 / 14' }}>
+            <Box
+                position="relative"
+                borderRadius="xl"
+                overflow="hidden"
+                style={{ aspectRatio: '9 / 12' }}
+            >
                 <Image
                     src={thumbnail}
                     alt={title}
@@ -38,24 +36,22 @@ export default function VideoCard({ thumbnail, title, location, likes, onClick }
                     h="full"
                 />
 
-                {/* Play Button */}
+                {/* Play Button Overlay */}
                 <Flex
-                    className="play-button"
                     position="absolute"
                     top="50%"
                     left="50%"
-                    transform="translate(-50%, -50%) scale(0.9)"
+                    transform="translate(-50%, -50%)"
                     w={12}
                     h={12}
-                    bg="rgba(255, 255, 255, 0.95)"
+                    bg="rgba(0, 0, 0, 0.5)"
+                    backdropFilter="blur(4px)"
                     borderRadius="full"
                     align="center"
                     justify="center"
-                    opacity={0}
-                    transition="all 0.25s ease"
-                    boxShadow="0 4px 20px rgba(0, 0, 0, 0.3)"
+                    border="2px solid rgba(255, 255, 255, 0.3)"
                 >
-                    <FiPlay size={18} color="#0c0c1d" style={{ marginLeft: 2 }} />
+                    <FiPlay size={20} color="white" style={{ marginLeft: 2 }} />
                 </Flex>
 
                 {/* Gradient Overlay */}
@@ -64,43 +60,28 @@ export default function VideoCard({ thumbnail, title, location, likes, onClick }
                     bottom={0}
                     left={0}
                     right={0}
-                    h="60%"
-                    bg="linear-gradient(to top, rgba(12, 12, 29, 0.95) 0%, rgba(12, 12, 29, 0.5) 50%, transparent 100%)"
+                    h="40%"
+                    bg="linear-gradient(to top, rgba(0, 0, 0, 0.8) 0%, transparent 100%)"
                     pointerEvents="none"
                 />
             </Box>
 
-            {/* Info */}
-            <Flex
-                direction="column"
-                position="absolute"
-                bottom={0}
-                left={0}
-                right={0}
-                p={3}
-                gap={1}
+            {/* Title */}
+            <Text
+                mt={2}
+                fontSize="sm"
+                fontWeight="500"
+                color="white"
+                lineHeight="1.4"
+                css={{
+                    display: '-webkit-box',
+                    WebkitLineClamp: 2,
+                    WebkitBoxOrient: 'vertical',
+                    overflow: 'hidden',
+                }}
             >
-                <Text
-                    fontSize="sm"
-                    fontWeight="500"
-                    color="rgba(255, 255, 255, 0.95)"
-                    lineHeight="1.3"
-                    css={{
-                        display: '-webkit-box',
-                        WebkitLineClamp: 2,
-                        WebkitBoxOrient: 'vertical',
-                        overflow: 'hidden',
-                    }}
-                >
-                    {title}
-                </Text>
-                <Flex align="center" gap={1}>
-                    <FiHeart size={11} color="rgba(255, 255, 255, 0.4)" />
-                    <Text fontSize="xs" color="rgba(255, 255, 255, 0.4)">
-                        {likes.toLocaleString()}
-                    </Text>
-                </Flex>
-            </Flex>
+                {title}
+            </Text>
         </Box>
     );
 }
