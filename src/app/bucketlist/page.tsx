@@ -55,11 +55,15 @@ export default function BucketlistPage() {
     };
 
     const handleGoogleSignIn = () => {
+        // TODO: Implement Google OAuth
         console.log('Google sign in');
+        router.push('/auth/onboarding');
     };
 
     const handleAppleSignIn = () => {
+        // TODO: Implement Apple sign in
         console.log('Apple sign in');
+        router.push('/auth/onboarding');
     };
 
     const currentSlideData = ONBOARDING_SLIDES[currentSlide];

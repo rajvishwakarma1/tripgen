@@ -18,8 +18,8 @@ export default function WhatsAppAuthPage() {
         }
         // TODO: Implement OTP flow
         console.log('Send OTP to:', countryCode, phoneNumber);
-        // Navigate to OTP verification page
-        router.push(`/auth/verify?phone=${countryCode}${phoneNumber}`);
+        // Navigate to onboarding page with phone number
+        router.push(`/auth/onboarding?phone=${countryCode}${phoneNumber}`);
     };
 
     const handleBack = () => {

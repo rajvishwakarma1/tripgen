@@ -2,7 +2,7 @@
 
 import { Box, Flex, Text } from '@chakra-ui/react';
 import { useRouter } from 'next/navigation';
-import { FiMessageSquare } from 'react-icons/fi';
+import { FiMessageSquare, FiLogOut } from 'react-icons/fi';
 import { FaUser } from 'react-icons/fa';
 import { APP_NAME } from '@/lib/constants';
 
@@ -11,6 +11,10 @@ export default function HeroSection() {
 
     const handleProfileClick = () => {
         router.push('/bucketlist');
+    };
+
+    const handleLogoutClick = () => {
+        router.push('/profile');
     };
 
     return (
@@ -51,21 +55,7 @@ export default function HeroSection() {
                 py={4}
             >
                 <Flex
-                    w={10}
-                    h={10}
-                    bg="rgba(255, 255, 255, 0.1)"
-                    backdropFilter="blur(10px)"
-                    borderRadius="xl"
-                    align="center"
-                    justify="center"
-                    cursor="pointer"
-                    border="1px solid rgba(255, 255, 255, 0.15)"
-                >
-                    <FiMessageSquare size={18} color="white" />
-                </Flex>
-                <Flex
                     as="button"
-                    onClick={handleProfileClick}
                     w={10}
                     h={10}
                     bg="rgba(255, 255, 255, 0.1)"
@@ -80,7 +70,26 @@ export default function HeroSection() {
                     }}
                     transition="all 0.2s"
                 >
-                    <FaUser size={16} color="white" />
+                    <FiMessageSquare size={18} color="white" />
+                </Flex>
+                <Flex
+                    as="button"
+                    onClick={handleLogoutClick}
+                    w={10}
+                    h={10}
+                    bg="rgba(255, 255, 255, 0.1)"
+                    backdropFilter="blur(10px)"
+                    borderRadius="xl"
+                    align="center"
+                    justify="center"
+                    cursor="pointer"
+                    border="1px solid rgba(255, 255, 255, 0.15)"
+                    _hover={{
+                        bg: 'rgba(255, 255, 255, 0.2)',
+                    }}
+                    transition="all 0.2s"
+                >
+                    <FiLogOut size={18} color="white" />
                 </Flex>
             </Flex>
 
