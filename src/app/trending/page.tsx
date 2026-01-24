@@ -4,6 +4,7 @@ import { useState, useMemo } from 'react';
 import { Box, Flex, Text, Input, Grid } from '@chakra-ui/react';
 import { FiSearch } from 'react-icons/fi';
 import VideoCard from '@/components/videos/VideoCard';
+import BottomNav from '@/components/layout/BottomNav';
 import { TRENDING_VIDEOS } from '@/lib/constants';
 
 export default function TrendingPage() {
@@ -48,7 +49,7 @@ export default function TrendingPage() {
                     <Input
                         value={searchQuery}
                         onChange={(e) => setSearchQuery(e.target.value)}
-                        placeholder="Search destinations..."
+                        placeholder="Japan tra"
                         bg="rgba(255, 255, 255, 0.05)"
                         border="1px solid rgba(255, 255, 255, 0.1)"
                         borderRadius="xl"
@@ -95,6 +96,8 @@ export default function TrendingPage() {
                     </Flex>
                 )}
             </Flex>
+            <BottomNav />
         </Box>
     );
 }
+

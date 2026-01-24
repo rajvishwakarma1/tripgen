@@ -1,11 +1,18 @@
 'use client';
 
 import { Box, Flex, Text } from '@chakra-ui/react';
+import { useRouter } from 'next/navigation';
 import { FiMessageSquare } from 'react-icons/fi';
 import { FaUser } from 'react-icons/fa';
 import { APP_NAME } from '@/lib/constants';
 
 export default function HeroSection() {
+    const router = useRouter();
+
+    const handleProfileClick = () => {
+        router.push('/bucketlist');
+    };
+
     return (
         <Box
             position="relative"
@@ -57,6 +64,8 @@ export default function HeroSection() {
                     <FiMessageSquare size={18} color="white" />
                 </Flex>
                 <Flex
+                    as="button"
+                    onClick={handleProfileClick}
                     w={10}
                     h={10}
                     bg="rgba(255, 255, 255, 0.1)"
@@ -66,6 +75,10 @@ export default function HeroSection() {
                     justify="center"
                     cursor="pointer"
                     border="1px solid rgba(255, 255, 255, 0.15)"
+                    _hover={{
+                        bg: 'rgba(255, 255, 255, 0.2)',
+                    }}
+                    transition="all 0.2s"
                 >
                     <FaUser size={16} color="white" />
                 </Flex>
