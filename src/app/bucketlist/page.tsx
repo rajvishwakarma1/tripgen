@@ -3,8 +3,10 @@
 import { useState, useEffect } from 'react';
 import { Box, Flex, Text } from '@chakra-ui/react';
 import { useRouter } from 'next/navigation';
-import { FaWhatsapp, FaGoogle, FaApple, FaInstagram, FaYoutube } from 'react-icons/fa';
-import { FiX, FiArrowRight } from 'react-icons/fi';
+import { FiArrowRight, FiX } from 'react-icons/fi';
+import { FaWhatsapp, FaApple, FaInstagram, FaYoutube } from 'react-icons/fa';
+import { FcGoogle } from 'react-icons/fc';
+import { IoLogoWhatsapp } from 'react-icons/io5';
 import { APP_NAME } from '@/lib/constants';
 
 // Onboarding slides data
@@ -51,19 +53,60 @@ export default function BucketlistPage() {
     }, []);
 
     const handleWhatsAppSignIn = () => {
+        // Navigate to WhatsApp OTP flow
         router.push('/auth/whatsapp');
     };
 
-    const handleGoogleSignIn = () => {
-        // TODO: Implement Google OAuth
-        console.log('Google sign in');
-        router.push('/auth/onboarding');
+    const handleGoogleSignIn = async () => {
+        // For now, simulate Google login with mock data
+        // TODO: Implement actual Google OAuth popup
+        try {
+            const response = await fetch('/api/auth/google', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({
+                    email: 'user@gmail.com',
+                    name: 'Google User',
+                }),
+            });
+
+            if (response.ok) {
+                const data = await response.json();
+                if (data.user?.isNewUser) {
+                    router.push('/auth/onboarding');
+                } else {
+                    router.push('/my-bucketlist');
+                }
+            }
+        } catch (error) {
+            console.error('Google sign in failed:', error);
+        }
     };
 
-    const handleAppleSignIn = () => {
-        // TODO: Implement Apple sign in
-        console.log('Apple sign in');
-        router.push('/auth/onboarding');
+    const handleAppleSignIn = async () => {
+        // For now, simulate Apple login with mock data
+        // TODO: Implement actual Apple Sign-in
+        try {
+            const response = await fetch('/api/auth/apple', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({
+                    email: 'user@icloud.com',
+                    name: 'Apple User',
+                }),
+            });
+
+            if (response.ok) {
+                const data = await response.json();
+                if (data.user?.isNewUser) {
+                    router.push('/auth/onboarding');
+                } else {
+                    router.push('/my-bucketlist');
+                }
+            }
+        } catch (error) {
+            console.error('Apple sign in failed:', error);
+        }
     };
 
     const currentSlideData = ONBOARDING_SLIDES[currentSlide];
@@ -332,19 +375,24 @@ export default function BucketlistPage() {
                         <Text as="span" color="rgba(255, 255, 255, 0.6)">to plan your next adventure</Text>
                     </Text>
 
-                    {/* WhatsApp Sign In */}
-                    <Box
-                        as="button"
-                        onClick={handleWhatsAppSignIn}
-                        bg="rgba(255, 255, 255, 0.04)"
-                        border="1px solid rgba(255, 255, 255, 0.08)"
-                        borderRadius="xl"
-                        p={3}
-                        w="full"
-                        _hover={{ bg: 'rgba(255, 255, 255, 0.08)' }}
-                        transition="all 0.2s"
-                    >
-                        <Flex align="center" gap={3}>
+                    {/* WhatsApp & Google Buttons Row */}
+                    <Flex gap={3}>
+                        {/* WhatsApp */}
+                        <Box
+                            as="button"
+                            onClick={handleWhatsAppSignIn}
+                            flex={1}
+                            bg="rgba(255, 255, 255, 0.04)"
+                            border="1px solid rgba(255, 255, 255, 0.08)"
+                            borderRadius="xl"
+                            p={3}
+                            display="flex"
+                            flexDirection="column"
+                            alignItems="center"
+                            gap={2}
+                            _hover={{ bg: 'rgba(255, 255, 255, 0.08)' }}
+                            transition="all 0.2s"
+                        >
                             <Box
                                 w={10}
                                 h={10}
@@ -353,25 +401,15 @@ export default function BucketlistPage() {
                                 display="flex"
                                 alignItems="center"
                                 justifyContent="center"
-                                flexShrink={0}
                             >
-                                <FaWhatsapp size={20} color="white" />
+                                <IoLogoWhatsapp size={24} color="white" />
                             </Box>
-                            <Flex direction="column" flex={1} align="flex-start">
+                            <Flex direction="column" align="center">
                                 <Text fontSize="xs" color="rgba(255, 255, 255, 0.5)">With</Text>
                                 <Text fontSize="sm" fontWeight="600" color="white">WhatsApp</Text>
                             </Flex>
-                            <Text color="rgba(255, 255, 255, 0.4)" fontSize="sm">
-                                +91 97237------
-                            </Text>
-                            <Box color="rgba(255, 255, 255, 0.6)">
-                                <FiArrowRight size={20} />
-                            </Box>
-                        </Flex>
-                    </Box>
+                        </Box>
 
-                    {/* Google & Apple Buttons Row */}
-                    <Flex gap={3}>
                         {/* Google */}
                         <Box
                             as="button"
@@ -382,60 +420,61 @@ export default function BucketlistPage() {
                             borderRadius="xl"
                             p={3}
                             display="flex"
+                            flexDirection="column"
                             alignItems="center"
                             gap={2}
                             _hover={{ bg: 'rgba(255, 255, 255, 0.08)' }}
                             transition="all 0.2s"
                         >
                             <Box
-                                w={8}
-                                h={8}
+                                w={10}
+                                h={10}
                                 bg="white"
-                                borderRadius="lg"
+                                borderRadius="full"
                                 display="flex"
                                 alignItems="center"
                                 justifyContent="center"
                             >
-                                <FaGoogle size={16} color="#4285F4" />
+                                <FcGoogle size={24} />
                             </Box>
-                            <Flex direction="column" align="flex-start">
+                            <Flex direction="column" align="center">
                                 <Text fontSize="xs" color="rgba(255, 255, 255, 0.5)">With</Text>
                                 <Text fontSize="sm" fontWeight="600" color="white">Google</Text>
                             </Flex>
                         </Box>
+                    </Flex>
 
-                        {/* Apple */}
+                    {/* Apple - Hidden for now, keeping code for future use */}
+                    {/* <Box
+                        as="button"
+                        onClick={handleAppleSignIn}
+                        bg="rgba(255, 255, 255, 0.04)"
+                        border="1px solid rgba(255, 255, 255, 0.08)"
+                        borderRadius="xl"
+                        p={3}
+                        display="flex"
+                        flexDirection="column"
+                        alignItems="center"
+                        gap={2}
+                        _hover={{ bg: 'rgba(255, 255, 255, 0.08)' }}
+                        transition="all 0.2s"
+                    >
                         <Box
-                            as="button"
-                            onClick={handleAppleSignIn}
-                            flex={1}
-                            bg="rgba(255, 255, 255, 0.04)"
-                            border="1px solid rgba(255, 255, 255, 0.08)"
-                            borderRadius="xl"
-                            p={3}
+                            w={10}
+                            h={10}
+                            bg="white"
+                            borderRadius="full"
                             display="flex"
                             alignItems="center"
-                            gap={2}
-                            _hover={{ bg: 'rgba(255, 255, 255, 0.08)' }}
-                            transition="all 0.2s"
+                            justifyContent="center"
                         >
-                            <Box
-                                w={8}
-                                h={8}
-                                bg="black"
-                                borderRadius="lg"
-                                display="flex"
-                                alignItems="center"
-                                justifyContent="center"
-                            >
-                                <FaApple size={18} color="white" />
-                            </Box>
-                            <Flex direction="column" align="flex-start">
-                                <Text fontSize="xs" color="rgba(255, 255, 255, 0.5)">With</Text>
-                                <Text fontSize="sm" fontWeight="600" color="white">Apple</Text>
-                            </Flex>
+                            <FaApple size={22} color="black" />
                         </Box>
-                    </Flex>
+                        <Flex direction="column" align="center">
+                            <Text fontSize="xs" color="rgba(255, 255, 255, 0.5)">With</Text>
+                            <Text fontSize="sm" fontWeight="600" color="white">Apple</Text>
+                        </Flex>
+                    </Box> */}
 
                     {/* Terms of Service */}
                     <Text

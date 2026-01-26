@@ -1,20 +1,21 @@
 'use client';
 
-import { Box, Flex, Text } from '@chakra-ui/react';
+import { Box, Flex, Text, Image } from '@chakra-ui/react';
 import { useRouter } from 'next/navigation';
-import { FiMessageSquare, FiLogOut } from 'react-icons/fi';
-import { FaUser } from 'react-icons/fa';
+import { FiMessageSquare, FiLogOut, FiUser } from 'react-icons/fi';
+import { useAuth } from '@/context/AuthContext';
 import { APP_NAME } from '@/lib/constants';
 
 export default function HeroSection() {
     const router = useRouter();
+    const { user, logout } = useAuth();
 
     const handleProfileClick = () => {
-        router.push('/bucketlist');
+        router.push('/profile');
     };
 
-    const handleLogoutClick = () => {
-        router.push('/profile');
+    const handleLogoutClick = async () => {
+        await logout();
     };
 
     return (
@@ -72,25 +73,61 @@ export default function HeroSection() {
                 >
                     <FiMessageSquare size={18} color="white" />
                 </Flex>
+
+                {/* Profile/Avatar Button */}
                 <Flex
                     as="button"
-                    onClick={handleLogoutClick}
+                    onClick={user ? handleProfileClick : () => router.push('/bucketlist')}
                     w={10}
                     h={10}
                     bg="rgba(255, 255, 255, 0.1)"
                     backdropFilter="blur(10px)"
-                    borderRadius="xl"
+                    borderRadius="full"
                     align="center"
                     justify="center"
                     cursor="pointer"
                     border="1px solid rgba(255, 255, 255, 0.15)"
+                    overflow="hidden"
                     _hover={{
                         bg: 'rgba(255, 255, 255, 0.2)',
                     }}
                     transition="all 0.2s"
                 >
-                    <FiLogOut size={18} color="white" />
+                    {user?.profilePicture ? (
+                        <Image
+                            src={user.profilePicture}
+                            alt={user.name}
+                            w="full"
+                            h="full"
+                            objectFit="cover"
+                        />
+                    ) : (
+                        <FiUser size={18} color="white" />
+                    )}
                 </Flex>
+
+                {/* Logout Button (only if logged in) */}
+                {user && (
+                    <Flex
+                        as="button"
+                        onClick={handleLogoutClick}
+                        w={10}
+                        h={10}
+                        bg="rgba(255, 255, 255, 0.1)"
+                        backdropFilter="blur(10px)"
+                        borderRadius="xl"
+                        align="center"
+                        justify="center"
+                        cursor="pointer"
+                        border="1px solid rgba(255, 255, 255, 0.15)"
+                        _hover={{
+                            bg: 'rgba(255, 255, 255, 0.2)',
+                        }}
+                        transition="all 0.2s"
+                    >
+                        <FiLogOut size={18} color="white" />
+                    </Flex>
+                )}
             </Flex>
 
             {/* Title */}

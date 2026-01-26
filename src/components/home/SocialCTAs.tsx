@@ -31,50 +31,92 @@ export default function SocialCTAs() {
         <Box px={4} mt={6}>
             {/* Main Card */}
             <Box
-                bg="rgba(255, 255, 255, 0.05)"
-                backdropFilter="blur(20px)"
-                border="1px solid rgba(255, 255, 255, 0.1)"
-                borderRadius="2xl"
-                p={5}
+                bg="#111115"
+                border="1px solid rgba(255, 255, 255, 0.08)"
+                borderRadius="32px"
+                p={{ base: 6, md: 8 }}
+                position="relative"
+                overflow="hidden"
             >
-                <Flex gap={4} align="flex-start">
+                {/* Background Pattern (Simulating the map/grid from the image) */}
+                <Box
+                    position="absolute"
+                    top={0}
+                    right={0}
+                    w="100%"
+                    h="100%"
+                    backgroundImage="radial-gradient(circle at 2px 2px, rgba(255,255,255,0.02) 1px, transparent 0)"
+                    backgroundSize="24px 24px"
+                    pointerEvents="none"
+                    opacity={0.5}
+                />
+                <Box
+                    position="absolute"
+                    top={0}
+                    right={0}
+                    w="100%"
+                    h="100%"
+                    bg="radial-gradient(circle at top right, rgba(139, 92, 246, 0.08) 0%, transparent 70%)"
+                    pointerEvents="none"
+                />
+
+                <Flex
+                    direction={{ base: 'column', md: 'row' }}
+                    gap={{ base: 6, md: 4 }}
+                    align={{ base: 'stretch', md: 'center' }}
+                    justify="space-between"
+                    position="relative"
+                    zIndex={1}
+                >
                     {/* Left Content */}
                     <Flex direction="column" gap={2} flex={1}>
-                        <Text fontSize="lg" fontWeight="600" color="white">
+                        <Text fontSize={{ base: "xl", md: "xl" }} fontWeight="700" color="white" letterSpacing="-0.02em">
                             Like a travel reel?
                         </Text>
-                        <Text fontSize="sm" color="rgba(255, 255, 255, 0.6)" lineHeight="1.5">
-                            Share via <Text as="span" fontWeight="600">IG</Text> or{' '}
-                            <Text as="span" fontWeight="600">Whatsapp</Text>
-                            <br />
-                            and we will create a custom itinerary for you
+                        <Text fontSize={{ base: "sm", md: "sm" }} color="rgba(255, 255, 255, 0.6)" lineHeight="1.5">
+                            Share via <Text as="span" fontWeight="800" color="white">IG</Text> or{' '}
+                            <Text as="span" fontWeight="800" color="white">WhatsApp</Text> and we will create a custom itinerary for you
                         </Text>
                     </Flex>
 
-                    {/* Right Buttons */}
-                    <Flex direction="column" gap={2}>
+                    {/* Right Buttons - Horizontal Row */}
+                    <Flex direction="row" gap={{ base: 2, md: 3 }} w={{ base: 'full', md: 'auto' }}>
                         {/* Instagram Button */}
                         <Box
                             as="button"
                             onClick={handleInstagramClick}
-                            bg="rgba(196, 48, 89, 0.15)"
-                            border="1px solid rgba(196, 48, 89, 0.3)"
+                            bg="rgba(196, 48, 89, 0.1)"
+                            border="1px solid rgba(196, 48, 89, 0.2)"
                             color="white"
                             borderRadius="full"
-                            px={4}
+                            flex={1}
+                            px={{ base: 2, md: 4 }}
                             py={2.5}
                             display="flex"
                             alignItems="center"
-                            gap={2}
-                            fontWeight="500"
-                            fontSize="sm"
+                            justifyContent="center"
+                            gap={1.5}
+                            fontWeight="600"
+                            fontSize={{ base: "xs", md: "sm" }}
+                            whiteSpace="nowrap"
                             _hover={{
-                                bg: 'rgba(196, 48, 89, 0.25)',
+                                bg: 'rgba(196, 48, 89, 0.15)',
+                                borderColor: 'rgba(196, 48, 89, 0.4)',
                             }}
                             transition="all 0.2s"
-                            whiteSpace="nowrap"
                         >
-                            <FaInstagram size={16} color="#E1306C" />
+                            <Box
+                                w={{ base: 5, md: 6 }} h={{ base: 5, md: 6 }}
+                                borderRadius="full"
+                                display="flex"
+                                alignItems="center"
+                                justifyContent="center"
+                                bg="white"
+                                overflow="hidden"
+                                flexShrink={0}
+                            >
+                                <FaInstagram size={12} color="#E1306C" />
+                            </Box>
                             Via Instagram
                         </Box>
 
@@ -82,25 +124,38 @@ export default function SocialCTAs() {
                         <Box
                             as="button"
                             onClick={handleWhatsAppClick}
-                            bg="rgba(37, 211, 102, 0.1)"
-                            border="1px solid rgba(37, 211, 102, 0.25)"
+                            bg="rgba(37, 211, 102, 0.05)"
+                            border="1px solid rgba(37, 211, 102, 0.15)"
                             color="white"
                             borderRadius="full"
-                            px={4}
+                            flex={1}
+                            px={{ base: 2, md: 4 }}
                             py={2.5}
                             display="flex"
                             alignItems="center"
-                            gap={2}
-                            fontWeight="500"
-                            fontSize="sm"
+                            justifyContent="center"
+                            gap={1.5}
+                            fontWeight="600"
+                            fontSize={{ base: "xs", md: "sm" }}
+                            whiteSpace="nowrap"
                             _hover={{
-                                bg: 'rgba(37, 211, 102, 0.2)',
+                                bg: 'rgba(37, 211, 102, 0.1)',
+                                borderColor: 'rgba(37, 211, 102, 0.35)',
                             }}
                             transition="all 0.2s"
-                            whiteSpace="nowrap"
                         >
-                            <FaWhatsapp size={16} color="#25D366" />
-                            Via Whatsapp
+                            <Box
+                                w={{ base: 5, md: 6 }} h={{ base: 5, md: 6 }}
+                                borderRadius="full"
+                                display="flex"
+                                alignItems="center"
+                                justifyContent="center"
+                                bg="#25D366"
+                                flexShrink={0}
+                            >
+                                <FaWhatsapp size={12} color="white" />
+                            </Box>
+                            Via WhatsApp
                         </Box>
                     </Flex>
                 </Flex>

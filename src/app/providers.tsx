@@ -2,6 +2,7 @@
 
 import { ChakraProvider, createSystem, defaultConfig, defineConfig } from '@chakra-ui/react';
 import { ThemeProvider } from 'next-themes';
+import { AuthProvider } from '@/context/AuthContext';
 
 const config = defineConfig({
     theme: {
@@ -27,9 +28,11 @@ const system = createSystem(defaultConfig, config);
 export function Providers({ children }: { children: React.ReactNode }) {
     return (
         <ThemeProvider attribute="class" defaultTheme="dark" disableTransitionOnChange>
-            <ChakraProvider value={system}>
-                {children}
-            </ChakraProvider>
+            <AuthProvider>
+                <ChakraProvider value={system}>
+                    {children}
+                </ChakraProvider>
+            </AuthProvider>
         </ThemeProvider>
     );
 }

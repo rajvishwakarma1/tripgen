@@ -1,11 +1,11 @@
 'use client';
 
-import { useState, useEffect } from 'react';
-import { Box, Flex, Text, Input } from '@chakra-ui/react';
+import { useState, useEffect, Suspense } from 'react';
+import { Box, Flex, Text, Input, Center, Spinner } from '@chakra-ui/react';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { FiArrowLeft, FiX } from 'react-icons/fi';
 
-export default function OnboardingPage() {
+function OnboardingContent() {
     const router = useRouter();
     const searchParams = useSearchParams();
     const [instagramHandle, setInstagramHandle] = useState('');
@@ -47,7 +47,7 @@ export default function OnboardingPage() {
         }
         // TODO: Save user data and proceed to main app
         console.log('User data:', { instagramHandle, whatsappNumber });
-        router.push('/');
+        router.push('/my-bucketlist');
     };
 
     return (
@@ -110,7 +110,7 @@ export default function OnboardingPage() {
                                 placeholder="your_handle"
                                 value={instagramHandle}
                                 onChange={(e) => {
-                                    setInstagramHandle(e.target.value.replace(/^@/, ''));
+                                    setInstagramHandle(e.target.value.replace(/^@+/, ''));
                                     setIsVerified(false);
                                 }}
                                 bg="transparent"
@@ -125,7 +125,7 @@ export default function OnboardingPage() {
                             />
                             <Box
                                 as="button"
-                                onClick={handleVerifyInstagram}
+                                onClick={() => !isVerifying && handleVerifyInstagram()}
                                 bg={isVerified ? 'green.500' : 'rgba(139, 92, 246, 0.8)'}
                                 color="white"
                                 px={4}
@@ -137,8 +137,8 @@ export default function OnboardingPage() {
                                     bg: isVerified ? 'green.600' : 'rgba(139, 92, 246, 1)',
                                 }}
                                 transition="all 0.2s"
-                                disabled={isVerifying}
                                 opacity={isVerifying ? 0.7 : 1}
+                                cursor={isVerifying ? 'not-allowed' : 'pointer'}
                             >
                                 {isVerifying ? 'Verifying...' : isVerified ? '✓ Verified' : 'Verify'}
                             </Box>
@@ -221,5 +221,17 @@ export default function OnboardingPage() {
                 </Box>
             </Box>
         </Box>
+    );
+}
+
+export default function OnboardingPage() {
+    return (
+        <Suspense fallback={
+            <Center minH="100vh" bg="#0a0a14">
+                <Spinner color="white" />
+            </Center>
+        }>
+            <OnboardingContent />
+        </Suspense>
     );
 }

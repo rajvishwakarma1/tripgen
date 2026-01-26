@@ -1,39 +1,77 @@
 'use client';
 
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { Box, Flex, Text } from '@chakra-ui/react';
 import { useRouter } from 'next/navigation';
 import { FiArrowLeft, FiEdit2, FiChevronRight } from 'react-icons/fi';
 import { FaInstagram } from 'react-icons/fa';
 import BottomNav from '@/components/layout/BottomNav';
 
-// Mock user data - replace with actual user context/state
-const mockUserData = {
-    name: 'Traveler',
-    whatsapp: '+918851010881',
-    email: 'your@email.com',
-    instagram: '@your_handle',
-    isWhatsappVerified: true,
-};
+interface UserData {
+    id: string;
+    name: string;
+    phone?: string;
+    email?: string;
+    instagramHandle?: string;
+    isPhoneVerified: boolean;
+}
 
 export default function ProfilePage() {
     const router = useRouter();
-    const [userData] = useState(mockUserData);
+    const [userData, setUserData] = useState<UserData | null>(null);
+    const [isLoading, setIsLoading] = useState(true);
 
-    const handleSignOut = () => {
-        // TODO: Implement actual sign out (clear auth state, tokens, etc.)
-        console.log('Signing out...');
-        router.push('/bucketlist');
+    // Fetch user data on mount
+    useEffect(() => {
+        const fetchUser = async () => {
+            try {
+                const response = await fetch('/api/auth/me');
+                if (response.ok) {
+                    const data = await response.json();
+                    setUserData(data.user);
+                } else {
+                    // Not authenticated, redirect to login
+                    router.push('/bucketlist');
+                }
+            } catch (error) {
+                console.error('Failed to fetch user:', error);
+            } finally {
+                setIsLoading(false);
+            }
+        };
+
+        fetchUser();
+    }, [router]);
+
+    const handleSignOut = async () => {
+        try {
+            await fetch('/api/auth/logout', { method: 'POST' });
+            router.push('/bucketlist');
+        } catch (error) {
+            console.error('Logout failed:', error);
+        }
     };
 
     const handleDeleteAccount = () => {
-        // TODO: Implement account deletion confirmation
         const confirmed = confirm('Are you sure you want to delete your account? This action cannot be undone.');
         if (confirmed) {
+            // TODO: Implement account deletion API
             console.log('Deleting account...');
             router.push('/');
         }
     };
+
+    if (isLoading) {
+        return (
+            <Box minH="100vh" bg="#0a0a14" display="flex" alignItems="center" justifyContent="center">
+                <Text color="white">Loading...</Text>
+            </Box>
+        );
+    }
+
+    if (!userData) {
+        return null; // Will redirect in useEffect
+    }
 
     return (
         <Box minH="100vh" bg="#0a0a14" pb={32}>
@@ -139,9 +177,9 @@ export default function ProfilePage() {
                             </Text>
                             <Flex align="center" gap={2}>
                                 <Text fontSize="md" fontWeight="500" color="white">
-                                    {userData.whatsapp}
+                                    {userData.phone || 'Not set'}
                                 </Text>
-                                {userData.isWhatsappVerified && (
+                                {userData.isPhoneVerified && (
                                     <Flex
                                         align="center"
                                         gap={1}
@@ -179,7 +217,7 @@ export default function ProfilePage() {
                                 Email
                             </Text>
                             <Text fontSize="md" fontWeight="500" color="white">
-                                {userData.email}
+                                {userData.email || 'Not set'}
                             </Text>
                         </Flex>
                         <Box color="rgba(255, 255, 255, 0.5)">
@@ -201,7 +239,7 @@ export default function ProfilePage() {
                                 Instagram handle
                             </Text>
                             <Text fontSize="md" fontWeight="500" color="white">
-                                {userData.instagram}
+                                {userData.instagramHandle || 'Not set'}
                             </Text>
                         </Flex>
                         <Box color="rgba(255, 255, 255, 0.5)">
