@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import { Box, Flex, Text, Input } from '@chakra-ui/react';
 import { useRouter } from 'next/navigation';
 import { FiArrowRight, FiX, FiCheck, FiRefreshCw } from 'react-icons/fi';
@@ -8,16 +8,127 @@ import { APP_NAME } from '@/lib/constants';
 
 type AuthStep = 'phone' | 'otp';
 
+interface Country {
+    code: string;
+    name: string;
+    dialCode: string;
+}
+
+// Flag component using flag images from CDN
+const CountryFlag = ({ countryCode }: { countryCode: string }) => {
+    return (
+        <Box
+            w={6}
+            h={4}
+            borderRadius="sm"
+            overflow="hidden"
+            display="flex"
+            alignItems="center"
+            justifyContent="center"
+            bg="rgba(255, 255, 255, 0.1)"
+        >
+            <img
+                src={`https://flagcdn.com/w40/${countryCode.toLowerCase()}.png`}
+                alt={countryCode}
+                style={{
+                    width: '100%',
+                    height: '100%',
+                    objectFit: 'cover',
+                }}
+            />
+        </Box>
+    );
+};
+
+const COUNTRIES: Country[] = [
+    { code: 'IN', name: 'India', dialCode: '+91' },
+    { code: 'US', name: 'United States', dialCode: '+1' },
+    { code: 'GB', name: 'United Kingdom', dialCode: '+44' },
+    { code: 'CA', name: 'Canada', dialCode: '+1' },
+    { code: 'AU', name: 'Australia', dialCode: '+61' },
+    { code: 'AE', name: 'UAE', dialCode: '+971' },
+    { code: 'SG', name: 'Singapore', dialCode: '+65' },
+    { code: 'MY', name: 'Malaysia', dialCode: '+60' },
+    { code: 'DE', name: 'Germany', dialCode: '+49' },
+    { code: 'FR', name: 'France', dialCode: '+33' },
+    { code: 'IT', name: 'Italy', dialCode: '+39' },
+    { code: 'ES', name: 'Spain', dialCode: '+34' },
+    { code: 'NL', name: 'Netherlands', dialCode: '+31' },
+    { code: 'BE', name: 'Belgium', dialCode: '+32' },
+    { code: 'CH', name: 'Switzerland', dialCode: '+41' },
+    { code: 'AT', name: 'Austria', dialCode: '+43' },
+    { code: 'SE', name: 'Sweden', dialCode: '+46' },
+    { code: 'NO', name: 'Norway', dialCode: '+47' },
+    { code: 'DK', name: 'Denmark', dialCode: '+45' },
+    { code: 'FI', name: 'Finland', dialCode: '+358' },
+    { code: 'PL', name: 'Poland', dialCode: '+48' },
+    { code: 'PT', name: 'Portugal', dialCode: '+351' },
+    { code: 'GR', name: 'Greece', dialCode: '+30' },
+    { code: 'IE', name: 'Ireland', dialCode: '+353' },
+    { code: 'NZ', name: 'New Zealand', dialCode: '+64' },
+    { code: 'ZA', name: 'South Africa', dialCode: '+27' },
+    { code: 'BR', name: 'Brazil', dialCode: '+55' },
+    { code: 'MX', name: 'Mexico', dialCode: '+52' },
+    { code: 'AR', name: 'Argentina', dialCode: '+54' },
+    { code: 'CL', name: 'Chile', dialCode: '+56' },
+    { code: 'CO', name: 'Colombia', dialCode: '+57' },
+    { code: 'JP', name: 'Japan', dialCode: '+81' },
+    { code: 'KR', name: 'South Korea', dialCode: '+82' },
+    { code: 'CN', name: 'China', dialCode: '+86' },
+    { code: 'HK', name: 'Hong Kong', dialCode: '+852' },
+    { code: 'TW', name: 'Taiwan', dialCode: '+886' },
+    { code: 'TH', name: 'Thailand', dialCode: '+66' },
+    { code: 'ID', name: 'Indonesia', dialCode: '+62' },
+    { code: 'PH', name: 'Philippines', dialCode: '+63' },
+    { code: 'VN', name: 'Vietnam', dialCode: '+84' },
+    { code: 'PK', name: 'Pakistan', dialCode: '+92' },
+    { code: 'BD', name: 'Bangladesh', dialCode: '+880' },
+    { code: 'LK', name: 'Sri Lanka', dialCode: '+94' },
+    { code: 'NP', name: 'Nepal', dialCode: '+977' },
+    { code: 'SA', name: 'Saudi Arabia', dialCode: '+966' },
+    { code: 'QA', name: 'Qatar', dialCode: '+974' },
+    { code: 'KW', name: 'Kuwait', dialCode: '+965' },
+    { code: 'BH', name: 'Bahrain', dialCode: '+973' },
+    { code: 'OM', name: 'Oman', dialCode: '+968' },
+    { code: 'EG', name: 'Egypt', dialCode: '+20' },
+    { code: 'TR', name: 'Turkey', dialCode: '+90' },
+    { code: 'IL', name: 'Israel', dialCode: '+972' },
+    { code: 'RU', name: 'Russia', dialCode: '+7' },
+    { code: 'UA', name: 'Ukraine', dialCode: '+380' },
+];
+
 export default function WhatsAppAuthPage() {
     const router = useRouter();
+    const dropdownRef = useRef<HTMLDivElement>(null);
     const [step, setStep] = useState<AuthStep>('phone');
     const [phoneNumber, setPhoneNumber] = useState('');
-    const [countryCode] = useState('+91');
+    const [selectedCountry, setSelectedCountry] = useState<Country>(COUNTRIES[0]); // Default to India
+    const [showCountryDropdown, setShowCountryDropdown] = useState(false);
+    const [searchQuery, setSearchQuery] = useState('');
     const [otp, setOtp] = useState('');
     const [isLoading, setIsLoading] = useState(false);
     const [error, setError] = useState('');
 
-    const fullPhoneNumber = `${countryCode}${phoneNumber}`;
+    // Handle clicks outside the dropdown to close it
+    useEffect(() => {
+        function handleClickOutside(event: MouseEvent) {
+            if (dropdownRef.current && !dropdownRef.current.contains(event.target as Node)) {
+                setShowCountryDropdown(false);
+                setSearchQuery('');
+            }
+        }
+        document.addEventListener('mousedown', handleClickOutside);
+        return () => {
+            document.removeEventListener('mousedown', handleClickOutside);
+        };
+    }, []);
+
+    const filteredCountries = COUNTRIES.filter(country =>
+        country.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
+        country.dialCode.includes(searchQuery)
+    );
+
+    const fullPhoneNumber = `${selectedCountry.dialCode}${phoneNumber}`;
 
     const handleSendOTP = async () => {
         if (!phoneNumber || phoneNumber.length < 10) {
@@ -275,34 +386,117 @@ export default function WhatsAppAuthPage() {
                         /* Phone Input */
                         <Box
                             bg="rgba(255, 255, 255, 0.04)"
-                            border="1px solid rgba(255, 255, 255, 0.08)"
+                            border="none"
                             borderRadius="xl"
                             p={3}
                         >
                             <Flex align="center" gap={3}>
-                                {/* Country Flag & Code */}
-                                <Flex
-                                    align="center"
-                                    gap={2}
-                                    color="rgba(255, 255, 255, 0.7)"
-                                    cursor="pointer"
-                                    flexShrink={0}
-                                >
-                                    {/* India Flag */}
-                                    <Box
-                                        w={6}
-                                        h={4}
-                                        borderRadius="sm"
-                                        overflow="hidden"
-                                        display="flex"
-                                        flexDirection="column"
+                                {/* Country Selector */}
+                                <Box position="relative" ref={dropdownRef}>
+                                    <Flex
+                                        align="center"
+                                        gap={2}
+                                        color="rgba(255, 255, 255, 0.7)"
+                                        cursor="pointer"
+                                        flexShrink={0}
+                                        onClick={() => setShowCountryDropdown(!showCountryDropdown)}
+                                        _hover={{ color: 'white' }}
+                                        transition="all 0.2s"
                                     >
-                                        <Box flex={1} bg="#FF9933" />
-                                        <Box flex={1} bg="white" />
-                                        <Box flex={1} bg="#138808" />
-                                    </Box>
-                                    <Text fontSize="xs" color="rgba(255, 255, 255, 0.5)">▼</Text>
-                                </Flex>
+                                        {/* Selected Country Flag */}
+                                        <CountryFlag countryCode={selectedCountry.code} />
+                                        <Text fontSize="xs" color="rgba(255, 255, 255, 0.5)">▼</Text>
+                                    </Flex>
+
+                                    {/* Dropdown */}
+                                    {showCountryDropdown && (
+                                        <Box
+                                            position="absolute"
+                                            bottom="100%"
+                                            left={0}
+                                            mb={2}
+                                            bg="#1a1a2e"
+                                            border="1px solid rgba(255, 255, 255, 0.1)"
+                                            borderRadius="xl"
+                                            boxShadow="0 -10px 40px rgba(0, 0, 0, 0.5)"
+                                            zIndex={10000}
+                                            minW="250px"
+                                            overflow="hidden"
+                                        >
+                                            {/* Search Bar */}
+                                            <Box p={3} borderBottom="1px solid rgba(255, 255, 255, 0.08)">
+                                                <Input
+                                                    placeholder="Search country or code..."
+                                                    value={searchQuery}
+                                                    onChange={(e) => setSearchQuery(e.target.value)}
+                                                    autoFocus
+                                                    size="sm"
+                                                    bg="rgba(255, 255, 255, 0.05)"
+                                                    border="none"
+                                                    color="white"
+                                                    _focus={{ boxShadow: 'none', bg: 'rgba(255, 255, 255, 0.08)' }}
+                                                    _placeholder={{ color: 'rgba(255, 255, 255, 0.3)' }}
+                                                />
+                                            </Box>
+
+                                            {/* Country List */}
+                                            <Box
+                                                maxH="240px"
+                                                overflowY="auto"
+                                                css={{
+                                                    '&::-webkit-scrollbar': {
+                                                        width: '6px',
+                                                    },
+                                                    '&::-webkit-scrollbar-track': {
+                                                        background: 'rgba(255, 255, 255, 0.05)',
+                                                        borderRadius: '10px',
+                                                    },
+                                                    '&::-webkit-scrollbar-thumb': {
+                                                        background: 'rgba(139, 92, 246, 0.5)',
+                                                        borderRadius: '10px',
+                                                    },
+                                                }}
+                                            >
+                                                {filteredCountries.length > 0 ? (
+                                                    filteredCountries.map((country) => (
+                                                        <Flex
+                                                            key={country.code}
+                                                            align="center"
+                                                            gap={3}
+                                                            px={4}
+                                                            py={3}
+                                                            cursor="pointer"
+                                                            bg={selectedCountry.code === country.code ? 'rgba(139, 92, 246, 0.2)' : 'transparent'}
+                                                            _hover={{ bg: 'rgba(139, 92, 246, 0.15)' }}
+                                                            transition="all 0.2s"
+                                                            onClick={() => {
+                                                                setSelectedCountry(country);
+                                                                setShowCountryDropdown(false);
+                                                                setSearchQuery('');
+                                                            }}
+                                                        >
+                                                            <CountryFlag countryCode={country.code} />
+                                                            <Flex direction="column" flex={1}>
+                                                                <Text fontSize="sm" color="white" fontWeight="500">
+                                                                    {country.name}
+                                                                </Text>
+                                                                <Text fontSize="xs" color="rgba(255, 255, 255, 0.5)">
+                                                                    {country.dialCode}
+                                                                </Text>
+                                                            </Flex>
+                                                        </Flex>
+                                                    ))
+                                                ) : (
+                                                    <Box p={4} textAlign="center">
+                                                        <Text fontSize="xs" color="rgba(255, 255, 255, 0.4)">
+                                                            No countries found
+                                                        </Text>
+                                                    </Box>
+                                                )}
+                                            </Box>
+                                        </Box>
+                                    )}
+                                </Box>
 
                                 {/* Divider */}
                                 <Box w="1px" h={6} bg="rgba(255, 255, 255, 0.1)" />
@@ -310,7 +504,7 @@ export default function WhatsAppAuthPage() {
                                 {/* Phone Input */}
                                 <Flex align="center" flex={1} gap={1}>
                                     <Text color="rgba(255, 255, 255, 0.5)" fontSize="sm">
-                                        {countryCode}
+                                        {selectedCountry.dialCode}
                                     </Text>
                                     <Input
                                         type="tel"
@@ -322,11 +516,12 @@ export default function WhatsAppAuthPage() {
                                         }}
                                         bg="transparent"
                                         border="none"
+                                        outline="none"
                                         color="white"
                                         fontSize="sm"
                                         p={0}
                                         _placeholder={{ color: 'rgba(255, 255, 255, 0.35)' }}
-                                        _focus={{ boxShadow: 'none' }}
+                                        _focus={{ boxShadow: 'none', outline: 'none' }}
                                         maxLength={10}
                                         disabled={isLoading}
                                     />

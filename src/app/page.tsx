@@ -11,13 +11,17 @@ import BottomNav from '@/components/layout/BottomNav';
 
 export default function Home() {
   const [showMobileNotice, setShowMobileNotice] = useState(false);
+  const [carouselIndex, setCarouselIndex] = useState(0);
 
   return (
     <Box>
       {/* Mobile UI - shown on smaller screens */}
       <Box display={{ base: 'block', lg: 'none' }} minH="100vh" bg="#000" pb={24}>
-        <HeroSection />
-        <QueryCarousel />
+        <HeroSection activeIndex={carouselIndex} />
+        <QueryCarousel
+          activeIndex={carouselIndex}
+          onIndexChange={setCarouselIndex}
+        />
         <SocialCTAs />
         <BottomNav />
       </Box>

@@ -28,7 +28,7 @@ export default function SocialCTAs() {
     };
 
     return (
-        <Box px={4} mt={6}>
+        <Box px={4} mt={6} mb={10}>
             {/* Main Card */}
             <Box
                 bg="#111115"

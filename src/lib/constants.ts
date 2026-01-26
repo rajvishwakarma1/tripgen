@@ -1,11 +1,28 @@
-// Sample travel queries for the carousel
-export const SAMPLE_QUERIES = [
-    'Ultimate 10-day cherry blossom itinerary for Japan!',
-    'Where can I go for a romantic weekend getaway in September?',
-    'Best adventure destinations in South America',
-    'Family-friendly beach vacation in Southeast Asia',
-    'Budget backpacking route through Europe',
+// Sample travel carousel data
+export const HOME_CAROUSEL_DATA = [
+    {
+        query: 'Ultimate 10-day cherry blossom itinerary for Japan!',
+        image: '/images/carousel/japan-cherry-blossom.webp'
+    },
+    {
+        query: 'Where can I go for a romantic weekend getaway in September?',
+        image: '/images/carousel/romantic-getaway.webp'
+    },
+    {
+        query: 'Best adventure destinations in South America',
+        image: '/images/carousel/south-america.webp'
+    },
+    {
+        query: 'Family-friendly beach vacation in Southeast Asia',
+        image: '/images/carousel/beach-vacation.webp'
+    },
+    {
+        query: 'Budget backpacking route through Europe',
+        image: '/images/carousel/europe-backpacking.webp'
+    },
 ];
+
+export const SAMPLE_QUERIES = HOME_CAROUSEL_DATA.map(d => d.query);
 
 // Sample trending videos data
 export const TRENDING_VIDEOS = [

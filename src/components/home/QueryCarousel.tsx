@@ -1,25 +1,45 @@
 'use client';
 
-import { useState, useEffect } from 'react';
+import { useEffect, useRef } from 'react';
 import { Box, Flex, Text } from '@chakra-ui/react';
 import { useRouter } from 'next/navigation';
+import { motion, AnimatePresence, useDragControls } from 'framer-motion';
 import { FiStar } from 'react-icons/fi';
 import { SAMPLE_QUERIES, APP_NAME } from '@/lib/constants';
 
-export default function QueryCarousel() {
-    const [currentIndex, setCurrentIndex] = useState(0);
+interface QueryCarouselProps {
+    activeIndex?: number;
+    onIndexChange?: (index: number) => void;
+}
+
+export default function QueryCarousel({ activeIndex = 0, onIndexChange }: QueryCarouselProps) {
     const router = useRouter();
+    const dragControls = useDragControls();
 
     useEffect(() => {
         const interval = setInterval(() => {
-            setCurrentIndex((prev) => (prev + 1) % SAMPLE_QUERIES.length);
-        }, 4000);
+            const nextIndex = (activeIndex + 1) % SAMPLE_QUERIES.length;
+            onIndexChange?.(nextIndex);
+        }, 5000);
         return () => clearInterval(interval);
-    }, []);
+    }, [activeIndex, onIndexChange]);
+
+    const handleDragEnd = (_: any, info: any) => {
+        const threshold = 50;
+        if (info.offset.x < -threshold) {
+            // Swiped Left - Next
+            const nextIndex = (activeIndex + 1) % SAMPLE_QUERIES.length;
+            onIndexChange?.(nextIndex);
+        } else if (info.offset.x > threshold) {
+            // Swiped Right - Prev
+            const nextIndex = (activeIndex - 1 + SAMPLE_QUERIES.length) % SAMPLE_QUERIES.length;
+            onIndexChange?.(nextIndex);
+        }
+    };
 
     return (
         <Box px={4} mt={-8} position="relative" zIndex={2}>
-            {/* Glassmorphic Card */}
+            {/* Stationary Card */}
             <Box
                 bg="rgba(255, 255, 255, 0.08)"
                 backdropFilter="blur(20px)"
@@ -50,24 +70,40 @@ export default function QueryCarousel() {
                         Ask custom questions like
                     </Text>
 
-                    {/* Query Display */}
-                    <Box minH="50px" display="flex" alignItems="center">
-                        <Text
-                            fontSize={{ base: 'md', md: 'lg' }}
-                            fontWeight="500"
-                            color="white"
-                            lineHeight="1.5"
-                            key={currentIndex}
-                            css={{
-                                animation: 'fadeIn 0.5s ease-out',
-                                '@keyframes fadeIn': {
-                                    from: { opacity: 0 },
-                                    to: { opacity: 1 },
-                                },
-                            }}
-                        >
-                            {SAMPLE_QUERIES[currentIndex]}
-                        </Text>
+                    {/* Swipable Query Display */}
+                    <Box
+                        minH="50px"
+                        display="flex"
+                        alignItems="center"
+                        position="relative"
+                        overflow="hidden"
+                        cursor="grab"
+                        _active={{ cursor: 'grabbing' }}
+                    >
+                        <AnimatePresence mode="wait">
+                            <motion.div
+                                key={activeIndex}
+                                drag="x"
+                                dragControls={dragControls}
+                                dragConstraints={{ left: 0, right: 0 }}
+                                onDragEnd={handleDragEnd}
+                                initial={{ opacity: 0, x: 20 }}
+                                animate={{ opacity: 1, x: 0 }}
+                                exit={{ opacity: 0, x: -25 }}
+                                transition={{ duration: 0.3, ease: 'easeOut' }}
+                                style={{ width: '100%' }}
+                            >
+                                <Text
+                                    fontSize={{ base: 'md', md: 'lg' }}
+                                    fontWeight="500"
+                                    color="white"
+                                    lineHeight="1.5"
+                                    userSelect="none"
+                                >
+                                    {SAMPLE_QUERIES[activeIndex]}
+                                </Text>
+                            </motion.div>
+                        </AnimatePresence>
                     </Box>
 
                     {/* Pagination Dots */}
@@ -78,9 +114,9 @@ export default function QueryCarousel() {
                                 w="6px"
                                 h="6px"
                                 borderRadius="full"
-                                bg={index === currentIndex ? 'white' : 'rgba(255, 255, 255, 0.3)'}
+                                bg={index === activeIndex ? 'white' : 'rgba(255, 255, 255, 0.3)'}
                                 cursor="pointer"
-                                onClick={() => setCurrentIndex(index)}
+                                onClick={() => onIndexChange?.(index)}
                                 transition="all 0.2s"
                             />
                         ))}

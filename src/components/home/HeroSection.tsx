@@ -1,12 +1,18 @@
 'use client';
 
+import { useEffect } from 'react';
 import { Box, Flex, Text, Image } from '@chakra-ui/react';
 import { useRouter } from 'next/navigation';
 import { FiMessageSquare, FiLogOut, FiUser } from 'react-icons/fi';
 import { useAuth } from '@/context/AuthContext';
-import { APP_NAME } from '@/lib/constants';
+import { APP_NAME, HOME_CAROUSEL_DATA } from '@/lib/constants';
+import { motion, AnimatePresence } from 'framer-motion';
 
-export default function HeroSection() {
+interface HeroSectionProps {
+    activeIndex: number;
+}
+
+export default function HeroSection({ activeIndex }: HeroSectionProps) {
     const router = useRouter();
     const { user, logout } = useAuth();
 
@@ -18,32 +24,64 @@ export default function HeroSection() {
         await logout();
     };
 
+    // Preload all carousel images on mount
+    useEffect(() => {
+        HOME_CAROUSEL_DATA.forEach(data => {
+            const img = new (window as any).Image();
+            img.src = data.image;
+        });
+    }, []);
+
     return (
         <Box
             position="relative"
             minH="340px"
             overflow="hidden"
+            bg="black"
         >
-            {/* Background Image */}
-            <Box
-                position="absolute"
-                top={0}
-                left={0}
-                right={0}
-                bottom={0}
-                backgroundImage="url('https://images.unsplash.com/photo-1493976040374-85c8e12f0c0e?w=1200&q=80')"
-                backgroundSize="cover"
-                backgroundPosition="center"
-                _before={{
-                    content: '""',
-                    position: 'absolute',
-                    top: 0,
-                    left: 0,
-                    right: 0,
-                    bottom: 0,
-                    bg: 'linear-gradient(to bottom, rgba(0, 0, 0, 0.3) 0%, rgba(0, 0, 0, 0.6) 60%, #000 100%)',
-                }}
-            />
+            {/* Background Images with Transitions */}
+            <AnimatePresence initial={false}>
+                <motion.div
+                    key={activeIndex}
+                    initial={{ opacity: 0 }}
+                    animate={{ opacity: 1 }}
+                    exit={{ opacity: 0 }}
+                    transition={{ duration: 0.5, ease: 'easeOut' }}
+                    style={{
+                        position: 'absolute',
+                        top: 0,
+                        left: 0,
+                        right: 0,
+                        bottom: 0,
+                        zIndex: 0
+                    }}
+                >
+                    <Image
+                        src={HOME_CAROUSEL_DATA[activeIndex].image}
+                        alt="Travel Background"
+                        w="full"
+                        h="full"
+                        objectFit="cover"
+                        loading="eager"
+                        decoding="sync"
+                    />
+                    <Box
+                        position="absolute"
+                        top={0}
+                        left={0}
+                        right={0}
+                        bottom={0}
+                        bg="linear-gradient(to bottom, rgba(0, 0, 0, 0.3) 0%, rgba(0, 0, 0, 0.6) 60%, #000 100%)"
+                    />
+                </motion.div>
+            </AnimatePresence>
+
+            {/* Hidden Pre-renderer to keep images in memory */}
+            <Box position="absolute" opacity={0} pointerEvents="none" zIndex={-1}>
+                {HOME_CAROUSEL_DATA.map((data, i) => (
+                    <Image key={i} src={data.image} alt="preload" />
+                ))}
+            </Box>
 
             {/* Header Icons */}
             <Flex
