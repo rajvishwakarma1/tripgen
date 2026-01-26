@@ -4,7 +4,6 @@ import { useState, useEffect, Suspense } from 'react';
 import { Box, Flex, Text, Input, Center, Spinner } from '@chakra-ui/react';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { FiArrowLeft, FiX } from 'react-icons/fi';
-import PageTransition from '@/components/layout/PageTransition';
 
 function OnboardingContent() {
     const router = useRouter();
@@ -227,14 +226,12 @@ function OnboardingContent() {
 
 export default function OnboardingPage() {
     return (
-        <PageTransition>
-            <Suspense fallback={
-                <Center minH="100vh" bg="#0a0a14">
-                    <Spinner color="white" />
-                </Center>
-            }>
-                <OnboardingContent />
-            </Suspense>
-        </PageTransition>
+        <Suspense fallback={
+            <Center minH="100vh" bg="#0a0a14">
+                <Spinner color="white" />
+            </Center>
+        }>
+            <OnboardingContent />
+        </Suspense>
     );
 }
