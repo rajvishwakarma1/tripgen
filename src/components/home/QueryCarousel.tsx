@@ -123,36 +123,31 @@ export default function QueryCarousel({ activeIndex = 0, onIndexChange }: QueryC
                     </Flex>
 
                     {/* CTA Button */}
-                    <motion.div
-                        whileTap={{ scale: 0.97 }}
-                        transition={{ duration: 0.15 }}
+                    <Box
+                        as="button"
+                        onClick={() => router.push('/chat')}
+                        bg="linear-gradient(135deg, #7c3aed 0%, #a855f7 50%, #7c3aed 100%)"
+                        color="white"
+                        borderRadius="full"
+                        py={4}
+                        px={6}
+                        fontWeight="600"
+                        fontSize="md"
+                        display="flex"
+                        alignItems="center"
+                        justifyContent="center"
+                        gap={2}
+                        mt={2}
+                        boxShadow="0 4px 20px rgba(124, 58, 237, 0.4)"
+                        _hover={{
+                            transform: 'scale(1.02)',
+                            boxShadow: '0 6px 25px rgba(124, 58, 237, 0.5)',
+                        }}
+                        transition="all 0.2s ease"
                     >
-                        <Box
-                            as="button"
-                            onClick={() => router.push('/chat')}
-                            bg="linear-gradient(135deg, #7c3aed 0%, #a855f7 50%, #7c3aed 100%)"
-                            color="white"
-                            borderRadius="full"
-                            py={4}
-                            px={6}
-                            fontWeight="600"
-                            fontSize="md"
-                            display="flex"
-                            alignItems="center"
-                            justifyContent="center"
-                            gap={2}
-                            mt={2}
-                            boxShadow="0 4px 20px rgba(124, 58, 237, 0.4)"
-                            _hover={{
-                                transform: 'scale(1.02)',
-                                boxShadow: '0 6px 25px rgba(124, 58, 237, 0.5)',
-                            }}
-                            transition="all 0.3s cubic-bezier(0.4, 0, 0.2, 1)"
-                        >
-                            <FiStar size={16} />
-                            Plan now with {APP_NAME}
-                        </Box>
-                    </motion.div>
+                        <FiStar size={16} />
+                        Plan now with {APP_NAME}
+                    </Box>
                 </Flex>
             </Box>
         </Box>

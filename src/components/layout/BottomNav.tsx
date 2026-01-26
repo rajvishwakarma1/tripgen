@@ -15,71 +15,102 @@ export default function BottomNav() {
     const pathname = usePathname();
     const router = useRouter();
 
-    if (pathname === '/chat') return null;
+    // Hide bottom nav on specific pages
+    if (pathname === '/chat' || pathname.startsWith('/auth')) return null;
 
     return (
         <Box
             position="fixed"
-            bottom={4}
+            bottom={6}
             left="50%"
             transform="translateX(-50%)"
             zIndex={100}
+            width="auto"
         >
             <Flex
-                bg="rgba(30, 30, 40, 0.9)"
-                backdropFilter="blur(20px)"
-                border="1px solid rgba(255, 255, 255, 0.1)"
+                bg="rgba(20, 20, 28, 0.85)"
+                backdropFilter="blur(16px)"
+                border="1px solid rgba(255, 255, 255, 0.08)"
                 borderRadius="full"
-                px={2}
-                py={2}
+                p={1.5}
                 gap={1}
+                boxShadow="0 8px 32px rgba(0, 0, 0, 0.4)"
             >
                 {navItems.map((item) => {
-                    const isActive = item.id === 'bucketlist'
-                        ? (pathname === '/bucketlist' || pathname === '/my-bucketlist')
-                        : pathname === item.path;
+                    // Determine if this item is active
+                    // Handle special case for bucketlist which shares logic with my-bucketlist
+                    let isActive = false;
+                    if (item.id === 'bucketlist') {
+                        isActive = pathname === '/bucketlist' || pathname === '/my-bucketlist' || pathname === '/profile';
+                    } else {
+                        isActive = pathname === item.path;
+                    }
+
                     const IconComponent = item.icon;
+
                     return (
-                        <motion.div
+                        <Flex
                             key={item.id}
-                            whileTap={{ scale: 0.95 }}
-                            transition={{ duration: 0.15 }}
+                            as="button"
+                            onClick={() => router.push(item.path)}
+                            direction="column"
+                            align="center"
+                            justify="center"
+                            position="relative"
+                            px={6}
+                            py={2.5}
+                            minW="80px"
+                            borderRadius="full"
+                            style={{ WebkitTapHighlightColor: 'transparent' }}
                         >
+                            {/* Animated Background Pill */}
+                            {isActive && (
+                                <Box
+                                    as={motion.div}
+                                    layoutId="nav-pill"
+                                    transition={{
+                                        type: "spring",
+                                        stiffness: 350,
+                                        damping: 30
+                                    }}
+                                    position="absolute"
+                                    top={0}
+                                    left={0}
+                                    right={0}
+                                    bottom={0}
+                                    bg="rgba(255, 255, 255, 0.15)"
+                                    borderRadius="full"
+                                    zIndex={0}
+                                />
+                            )}
+
+                            {/* Icon & Label */}
                             <Flex
                                 direction="column"
                                 align="center"
-                                justify="center"
                                 gap={1}
-                                cursor="pointer"
-                                onClick={() => router.push(item.path)}
-                                bg={isActive ? 'rgba(255, 255, 255, 0.12)' : 'transparent'}
-                                px={5}
-                                py={2.5}
-                                minW="80px"
-                                borderRadius="full"
-                                transition="all 0.3s cubic-bezier(0.4, 0, 0.2, 1)"
-                                _hover={{ bg: isActive ? 'rgba(255, 255, 255, 0.15)' : 'rgba(255, 255, 255, 0.08)' }}
+                                zIndex={1}
+                                position="relative"
                             >
-                                <Box
-                                    transform={isActive ? 'scale(1.1)' : 'scale(1)'}
-                                    transition="transform 0.3s cubic-bezier(0.4, 0, 0.2, 1)"
-                                >
-                                    <IconComponent
-                                        size={20}
-                                        color={isActive ? "white" : "rgba(255, 255, 255, 0.6)"}
-                                    />
-                                </Box>
+                                <IconComponent
+                                    size={20}
+                                    color={isActive ? "white" : "rgba(255, 255, 255, 0.6)"}
+                                    style={{
+                                        transition: 'all 0.2s cubic-bezier(0.4, 0, 0.2, 1)',
+                                        transform: isActive ? 'scale(1.1)' : 'scale(1)'
+                                    }}
+                                />
                                 <Text
                                     fontSize="10px"
                                     color={isActive ? "white" : "rgba(255, 255, 255, 0.6)"}
                                     fontWeight={isActive ? '600' : '500'}
                                     letterSpacing="0.02em"
-                                    transition="color 0.3s cubic-bezier(0.4, 0, 0.2, 1)"
+                                    transition="color 0.2s ease"
                                 >
                                     {item.label}
                                 </Text>
                             </Flex>
-                        </motion.div>
+                        </Flex>
                     );
                 })}
             </Flex>

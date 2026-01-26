@@ -12,6 +12,45 @@ body {
   -moz-osx-font-smoothing: grayscale;
 }
 
+/* Smooth transitions for all interactive elements */
+a,
+button,
+[role="button"],
+input,
+textarea,
+select {
+  transition: all 0.2s ease-out;
+}
+
+/* Subtle transition for background and opacity changes */
+* {
+  transition: background-color 0.15s ease-out, opacity 0.15s ease-out, transform 0.15s ease-out;
+}
+
+/* Disable transitions for elements that shouldn't animate */
+input,
+textarea,
+select {
+  transition: border-color 0.2s ease-out, box-shadow 0.2s ease-out;
+}
+
+/* Page content wrapper animation */
+.page-content {
+  animation: pageEnter 0.25s ease-out;
+}
+
+@keyframes pageEnter {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
 /* Custom scrollbar */
 ::-webkit-scrollbar {
   width: 6px;

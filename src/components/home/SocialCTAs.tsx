@@ -5,7 +5,6 @@ import { Box, Flex, Text, Input } from '@chakra-ui/react';
 import { FaInstagram, FaWhatsapp } from 'react-icons/fa';
 import { FiArrowRight } from 'react-icons/fi';
 import { INSTAGRAM_PAGE, WHATSAPP_NUMBER } from '@/lib/constants';
-import { motion } from 'framer-motion';
 
 export default function SocialCTAs() {
     const [reelLink, setReelLink] = useState('');
@@ -83,93 +82,81 @@ export default function SocialCTAs() {
                     {/* Right Buttons - Horizontal Row */}
                     <Flex direction="row" gap={{ base: 2, md: 3 }} w={{ base: 'full', md: 'auto' }}>
                         {/* Instagram Button */}
-                        <motion.div
-                            style={{ flex: 1 }}
-                            whileTap={{ scale: 0.97 }}
-                            transition={{ duration: 0.15 }}
+                        <Box
+                            as="button"
+                            onClick={handleInstagramClick}
+                            bg="rgba(196, 48, 89, 0.1)"
+                            border="1px solid rgba(196, 48, 89, 0.2)"
+                            color="white"
+                            borderRadius="full"
+                            flex={1}
+                            px={{ base: 2, md: 4 }}
+                            py={2.5}
+                            display="flex"
+                            alignItems="center"
+                            justifyContent="center"
+                            gap={1.5}
+                            fontWeight="600"
+                            fontSize={{ base: "xs", md: "sm" }}
+                            whiteSpace="nowrap"
+                            _hover={{
+                                bg: 'rgba(196, 48, 89, 0.15)',
+                                borderColor: 'rgba(196, 48, 89, 0.4)',
+                            }}
+                            transition="all 0.2s"
                         >
                             <Box
-                                as="button"
-                                onClick={handleInstagramClick}
-                                bg="rgba(196, 48, 89, 0.1)"
-                                border="1px solid rgba(196, 48, 89, 0.2)"
-                                color="white"
+                                w={{ base: 5, md: 6 }} h={{ base: 5, md: 6 }}
                                 borderRadius="full"
-                                flex={1}
-                                px={{ base: 2, md: 4 }}
-                                py={2.5}
                                 display="flex"
                                 alignItems="center"
                                 justifyContent="center"
-                                gap={1.5}
-                                fontWeight="600"
-                                fontSize={{ base: "xs", md: "sm" }}
-                                whiteSpace="nowrap"
-                                _hover={{
-                                    bg: 'rgba(196, 48, 89, 0.15)',
-                                    borderColor: 'rgba(196, 48, 89, 0.4)',
-                                }}
-                                transition="all 0.2s"
+                                bg="white"
+                                overflow="hidden"
+                                flexShrink={0}
                             >
-                                <Box
-                                    w={{ base: 5, md: 6 }} h={{ base: 5, md: 6 }}
-                                    borderRadius="full"
-                                    display="flex"
-                                    alignItems="center"
-                                    justifyContent="center"
-                                    bg="white"
-                                    overflow="hidden"
-                                    flexShrink={0}
-                                >
-                                    <FaInstagram size={12} color="#E1306C" />
-                                </Box>
-                                Via Instagram
+                                <FaInstagram size={12} color="#E1306C" />
                             </Box>
-                        </motion.div>
+                            Via Instagram
+                        </Box>
 
                         {/* WhatsApp Button */}
-                        <motion.div
-                            style={{ flex: 1 }}
-                            whileTap={{ scale: 0.97 }}
-                            transition={{ duration: 0.15 }}
+                        <Box
+                            as="button"
+                            onClick={handleWhatsAppClick}
+                            bg="rgba(37, 211, 102, 0.05)"
+                            border="1px solid rgba(37, 211, 102, 0.15)"
+                            color="white"
+                            borderRadius="full"
+                            flex={1}
+                            px={{ base: 2, md: 4 }}
+                            py={2.5}
+                            display="flex"
+                            alignItems="center"
+                            justifyContent="center"
+                            gap={1.5}
+                            fontWeight="600"
+                            fontSize={{ base: "xs", md: "sm" }}
+                            whiteSpace="nowrap"
+                            _hover={{
+                                bg: 'rgba(37, 211, 102, 0.1)',
+                                borderColor: 'rgba(37, 211, 102, 0.35)',
+                            }}
+                            transition="all 0.2s"
                         >
                             <Box
-                                as="button"
-                                onClick={handleWhatsAppClick}
-                                bg="rgba(37, 211, 102, 0.05)"
-                                border="1px solid rgba(37, 211, 102, 0.15)"
-                                color="white"
+                                w={{ base: 5, md: 6 }} h={{ base: 5, md: 6 }}
                                 borderRadius="full"
-                                flex={1}
-                                px={{ base: 2, md: 4 }}
-                                py={2.5}
                                 display="flex"
                                 alignItems="center"
                                 justifyContent="center"
-                                gap={1.5}
-                                fontWeight="600"
-                                fontSize={{ base: "xs", md: "sm" }}
-                                whiteSpace="nowrap"
-                                _hover={{
-                                    bg: 'rgba(37, 211, 102, 0.1)',
-                                    borderColor: 'rgba(37, 211, 102, 0.35)',
-                                }}
-                                transition="all 0.2s"
+                                bg="#25D366"
+                                flexShrink={0}
                             >
-                                <Box
-                                    w={{ base: 5, md: 6 }} h={{ base: 5, md: 6 }}
-                                    borderRadius="full"
-                                    display="flex"
-                                    alignItems="center"
-                                    justifyContent="center"
-                                    bg="#25D366"
-                                    flexShrink={0}
-                                >
-                                    <FaWhatsapp size={12} color="white" />
-                                </Box>
-                                Via WhatsApp
+                                <FaWhatsapp size={12} color="white" />
                             </Box>
-                        </motion.div>
+                            Via WhatsApp
+                        </Box>
                     </Flex>
                 </Flex>
             </Box>

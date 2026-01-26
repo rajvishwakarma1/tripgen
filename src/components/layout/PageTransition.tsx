@@ -1,31 +1,44 @@
 'use client';
 
-import { motion, AnimatePresence } from 'framer-motion';
-import { usePathname } from 'next/navigation';
+import { motion } from 'framer-motion';
 import { ReactNode } from 'react';
 
 interface PageTransitionProps {
     children: ReactNode;
 }
 
-export default function PageTransition({ children }: PageTransitionProps) {
-    const pathname = usePathname();
+const pageVariants = {
+    initial: {
+        opacity: 0,
+        y: 8,
+    },
+    animate: {
+        opacity: 1,
+        y: 0,
+    },
+    exit: {
+        opacity: 0,
+        y: -8,
+    },
+};
 
+const pageTransition = {
+    type: 'tween',
+    ease: 'easeOut',
+    duration: 0.25,
+};
+
+export default function PageTransition({ children }: PageTransitionProps) {
     return (
-        <AnimatePresence mode="wait">
-            <motion.div
-                key={pathname}
-                initial={{ opacity: 0, y: 10 }}
-                animate={{ opacity: 1, y: 0 }}
-                exit={{ opacity: 0, y: -10 }}
-                transition={{
-                    duration: 0.3,
-                    ease: [0.4, 0, 0.2, 1], // Custom easing for smooth feel
-                }}
-                style={{ width: '100%', height: '100%' }}
-            >
-                {children}
-            </motion.div>
-        </AnimatePresence>
+        <motion.div
+            initial="initial"
+            animate="animate"
+            exit="exit"
+            variants={pageVariants}
+            transition={pageTransition}
+            style={{ width: '100%', height: '100%' }}
+        >
+            {children}
+        </motion.div>
     );
 }
