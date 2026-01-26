@@ -3,6 +3,7 @@
 import { useState, useEffect } from 'react';
 import { Box, Flex, Text } from '@chakra-ui/react';
 import { useRouter } from 'next/navigation';
+import { FiArrowLeft, FiEdit2, FiChevronRight } from 'react-icons/fi';
 import { FaInstagram } from 'react-icons/fa';
 import PageTransition from '@/components/layout/PageTransition';
 

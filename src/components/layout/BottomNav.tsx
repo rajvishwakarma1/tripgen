@@ -65,22 +65,23 @@ export default function BottomNav() {
                         >
                             {/* Animated Background Pill */}
                             {isActive && (
-                                <Box
-                                    as={motion.div}
+                                <motion.div
                                     layoutId="nav-pill"
                                     transition={{
                                         type: "spring",
                                         stiffness: 350,
                                         damping: 30
+                                    } as any}
+                                    style={{
+                                        position: 'absolute',
+                                        top: 0,
+                                        left: 0,
+                                        right: 0,
+                                        bottom: 0,
+                                        backgroundColor: 'rgba(255, 255, 255, 0.15)',
+                                        borderRadius: '9999px',
+                                        zIndex: 0
                                     }}
-                                    position="absolute"
-                                    top={0}
-                                    left={0}
-                                    right={0}
-                                    bottom={0}
-                                    bg="rgba(255, 255, 255, 0.15)"
-                                    borderRadius="full"
-                                    zIndex={0}
                                 />
                             )}
 
