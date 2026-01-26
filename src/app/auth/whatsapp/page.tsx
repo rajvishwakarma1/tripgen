@@ -193,7 +193,7 @@ export default function WhatsAppAuthPage() {
             if (data.user?.isNewUser) {
                 router.push(`/auth/onboarding?phone=${encodeURIComponent(fullPhoneNumber)}`);
             } else {
-                router.push('/my-bucketlist');
+                router.push('/bucketlist');
             }
 
         } catch (err) {

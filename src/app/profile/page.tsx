@@ -31,7 +31,7 @@ export default function ProfilePage() {
                     setUserData(data.user);
                 } else {
                     // Not authenticated, redirect to login
-                    router.push('/bucketlist');
+                    router.push('/auth/login');
                 }
             } catch (error) {
                 console.error('Failed to fetch user:', error);
@@ -46,7 +46,7 @@ export default function ProfilePage() {
     const handleSignOut = async () => {
         try {
             await fetch('/api/auth/logout', { method: 'POST' });
-            router.push('/bucketlist');
+            router.push('/');
         } catch (error) {
             console.error('Logout failed:', error);
         }

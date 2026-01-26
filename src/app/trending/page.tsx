@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, useMemo } from 'react';
+import { useState, useMemo, useEffect } from 'react';
 import { Box, Flex, Text, Input, Grid } from '@chakra-ui/react';
 import { FiSearch } from 'react-icons/fi';
 import VideoCard from '@/components/videos/VideoCard';
@@ -9,6 +9,17 @@ import { TRENDING_VIDEOS } from '@/lib/constants';
 
 export default function TrendingPage() {
     const [searchQuery, setSearchQuery] = useState('');
+    const [placeholder, setPlaceholder] = useState('');
+    const [isTyping, setIsTyping] = useState(true);
+    const [currentQueryIndex, setCurrentQueryIndex] = useState(0);
+
+    const sampleQueries = [
+        'Japan travel',
+        'Beach vacation Thailand',
+        'Europe backpacking',
+        'Safari in Kenya',
+        'Iceland northern lights',
+    ];
 
     const filteredVideos = useMemo(() => {
         if (!searchQuery.trim()) return TRENDING_VIDEOS;
@@ -25,8 +36,62 @@ export default function TrendingPage() {
         console.log('Opening video:', video.title);
     };
 
+    // Cycling typing animation effect
+    useEffect(() => {
+        if (!isTyping) return;
+
+        let currentIndex = 0;
+        let typingInterval: NodeJS.Timeout;
+        let queryChangeTimeout: NodeJS.Timeout;
+
+        const typeQuery = () => {
+            const currentQuery = sampleQueries[currentQueryIndex];
+
+            typingInterval = setInterval(() => {
+                if (currentIndex <= currentQuery.length) {
+                    setPlaceholder(currentQuery.slice(0, currentIndex));
+                    currentIndex++;
+                } else {
+                    clearInterval(typingInterval);
+                    // Wait 4 seconds before moving to next query
+                    queryChangeTimeout = setTimeout(() => {
+                        setCurrentQueryIndex((prev) => (prev + 1) % sampleQueries.length);
+                        currentIndex = 0;
+                    }, 3000);
+                }
+            }, 100); // Typing speed
+        };
+
+        typeQuery();
+
+        return () => {
+            clearInterval(typingInterval);
+            clearTimeout(queryChangeTimeout);
+        };
+    }, [currentQueryIndex, isTyping]);
+
+    const handleInputFocus = () => {
+        setIsTyping(false);
+        setPlaceholder('Search for destinations...');
+    };
+
+    const handleInputBlur = () => {
+        // If input is empty, restart typing animation after 3 seconds
+        if (!searchQuery.trim()) {
+            setTimeout(() => {
+                setIsTyping(true);
+                setCurrentQueryIndex(0);
+            }, 3000);
+        }
+    };
+
+    const handleInputChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+        setIsTyping(false);
+        setSearchQuery(e.target.value);
+    };
+
     return (
-        <Box p={4} pb={28}>
+        <Box px={4} pt={8} pb={28}>
             <Flex direction="column" gap={5}>
                 {/* Header */}
                 <Text fontSize="lg" fontWeight="600" color="white">
@@ -48,8 +113,10 @@ export default function TrendingPage() {
                     </Box>
                     <Input
                         value={searchQuery}
-                        onChange={(e) => setSearchQuery(e.target.value)}
-                        placeholder="Japan tra"
+                        onChange={handleInputChange}
+                        onFocus={handleInputFocus}
+                        onBlur={handleInputBlur}
+                        placeholder={placeholder}
                         bg="rgba(255, 255, 255, 0.05)"
                         border="1px solid rgba(255, 255, 255, 0.1)"
                         borderRadius="xl"
@@ -59,8 +126,9 @@ export default function TrendingPage() {
                         pl={11}
                         _placeholder={{ color: 'rgba(255, 255, 255, 0.4)' }}
                         _focus={{
-                            borderColor: 'rgba(139, 92, 246, 0.5)',
-                            boxShadow: '0 0 0 1px rgba(139, 92, 246, 0.2)',
+                            borderColor: 'rgba(255, 255, 255, 0.2)',
+                            boxShadow: 'none',
+                            outline: 'none',
                         }}
                     />
                 </Box>

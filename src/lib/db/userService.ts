@@ -35,16 +35,31 @@ const DB_PATH = path.join(process.cwd(), 'src', 'lib', 'db', 'users.json');
 // Read database
 function readDB(): Database {
     try {
+        if (!fs.existsSync(DB_PATH)) {
+            return { users: [], otps: [] };
+        }
         const data = fs.readFileSync(DB_PATH, 'utf-8');
         return JSON.parse(data);
-    } catch {
+    } catch (error) {
+        console.error('Error reading database:', error);
         return { users: [], otps: [] };
     }
 }
 
-// Write database
+// Write database (with basic atomicity via temp file)
 function writeDB(data: Database): void {
-    fs.writeFileSync(DB_PATH, JSON.stringify(data, null, 2));
+    const TEMP_PATH = `${DB_PATH}.tmp`;
+    try {
+        const jsonData = JSON.stringify(data, null, 2);
+        fs.writeFileSync(TEMP_PATH, jsonData);
+        fs.renameSync(TEMP_PATH, DB_PATH);
+    } catch (error) {
+        console.error('Error writing database:', error);
+        // Clean up temp file if it exists
+        if (fs.existsSync(TEMP_PATH)) {
+            try { fs.unlinkSync(TEMP_PATH); } catch (e) { }
+        }
+    }
 }
 
 // Generate unique ID

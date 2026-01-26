@@ -44,24 +44,13 @@ export default function QueryCarousel({ activeIndex = 0, onIndexChange }: QueryC
                 bg="rgba(255, 255, 255, 0.08)"
                 backdropFilter="blur(20px)"
                 border="1px solid rgba(255, 255, 255, 0.15)"
-                borderRadius="2xl"
-                p={5}
+                borderRadius="32px"
+                p={4}
                 position="relative"
                 overflow="hidden"
                 boxShadow="0 8px 32px rgba(0, 0, 0, 0.3)"
             >
-                {/* Left accent border */}
-                <Box
-                    position="absolute"
-                    left={0}
-                    top="20%"
-                    bottom="20%"
-                    w="3px"
-                    bg="linear-gradient(to bottom, transparent, rgba(167, 139, 250, 0.6), transparent)"
-                    borderRadius="full"
-                />
-
-                <Flex direction="column" gap={4} pl={3}>
+                <Flex direction="column" gap={3} pl={3}>
                     {/* Label */}
                     <Text
                         fontSize="sm"
@@ -72,7 +61,7 @@ export default function QueryCarousel({ activeIndex = 0, onIndexChange }: QueryC
 
                     {/* Swipable Query Display */}
                     <Box
-                        minH="50px"
+                        minH="40px"
                         display="flex"
                         alignItems="center"
                         position="relative"
@@ -122,32 +111,36 @@ export default function QueryCarousel({ activeIndex = 0, onIndexChange }: QueryC
                         ))}
                     </Flex>
 
-                    {/* CTA Button */}
-                    <Box
-                        as="button"
-                        onClick={() => router.push('/chat')}
-                        bg="linear-gradient(135deg, #7c3aed 0%, #a855f7 50%, #7c3aed 100%)"
-                        color="white"
-                        borderRadius="full"
-                        py={4}
-                        px={6}
-                        fontWeight="600"
-                        fontSize="md"
-                        display="flex"
-                        alignItems="center"
-                        justifyContent="center"
-                        gap={2}
-                        mt={2}
-                        boxShadow="0 4px 20px rgba(124, 58, 237, 0.4)"
-                        _hover={{
-                            transform: 'scale(1.02)',
-                            boxShadow: '0 6px 25px rgba(124, 58, 237, 0.5)',
-                        }}
-                        transition="all 0.2s ease"
-                    >
-                        <FiStar size={16} />
-                        Plan now with {APP_NAME}
-                    </Box>
+                    {/* CTA Section */}
+                    <Flex direction="column" align="center" gap={2} mt={2}>
+                        <Box
+                            as="button"
+                            onClick={() => router.push('/chat')}
+                            bg="linear-gradient(135deg, #7c3aed 0%, #a855f7 50%, #7c3aed 100%)"
+                            color="white"
+                            borderRadius="full"
+                            py={3}
+                            px={8}
+                            minW="200px"
+                            fontWeight="600"
+                            fontSize="md"
+                            display="flex"
+                            alignItems="center"
+                            justifyContent="center"
+                            gap={2}
+                            boxShadow="0 4px 20px rgba(124, 58, 237, 0.4)"
+                            _hover={{
+                                transform: 'scale(1.02)',
+                                boxShadow: '0 6px 25px rgba(124, 58, 237, 0.5)',
+                            }}
+                            transition="all 0.2s ease"
+                        >
+                            Start planning
+                        </Box>
+                        <Text fontSize="xs" color="rgba(255, 255, 255, 0.5)" fontWeight="500">
+                            Free • Takes ~2 minutes • Personalized itineraries
+                        </Text>
+                    </Flex>
                 </Flex>
             </Box>
         </Box>

@@ -47,7 +47,7 @@ function OnboardingContent() {
         }
         // TODO: Save user data and proceed to main app
         console.log('User data:', { instagramHandle, whatsappNumber });
-        router.push('/my-bucketlist');
+        router.push('/bucketlist');
     };
 
     return (

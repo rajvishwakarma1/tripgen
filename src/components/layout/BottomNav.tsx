@@ -6,7 +6,7 @@ import { FiHome, FiPlay, FiBookmark } from 'react-icons/fi';
 
 const navItems = [
     { id: 'home', label: 'Home', path: '/', icon: FiHome },
-    { id: 'videos', label: 'Videos', path: '/trending', icon: FiPlay },
+    { id: 'inspirations', label: 'Inspirations', path: '/trending', icon: FiPlay },
     { id: 'bucketlist', label: 'Bucketlist', path: '/bucketlist', icon: FiBookmark },
 ];
 
@@ -35,7 +35,7 @@ export default function BottomNav() {
             >
                 {navItems.map((item) => {
                     const isActive = item.id === 'bucketlist'
-                        ? (pathname === '/bucketlist' || pathname === '/my-bucketlist')
+                        ? (pathname === '/bucketlist')
                         : pathname === item.path;
                     const IconComponent = item.icon;
                     return (

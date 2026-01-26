@@ -97,8 +97,8 @@ export default function HeroSection({ activeIndex }: HeroSectionProps) {
                     as="button"
                     w={10}
                     h={10}
-                    bg="rgba(255, 255, 255, 0.1)"
-                    backdropFilter="blur(10px)"
+                    bg="rgba(255, 255, 255, 0.05)"
+                    backdropFilter="blur(4px)"
                     borderRadius="xl"
                     align="center"
                     justify="center"
@@ -115,11 +115,11 @@ export default function HeroSection({ activeIndex }: HeroSectionProps) {
                 {/* Profile/Avatar Button */}
                 <Flex
                     as="button"
-                    onClick={user ? handleProfileClick : () => router.push('/bucketlist')}
+                    onClick={user ? handleProfileClick : () => router.push('/auth/login')}
                     w={10}
                     h={10}
-                    bg="rgba(255, 255, 255, 0.1)"
-                    backdropFilter="blur(10px)"
+                    bg="rgba(255, 255, 255, 0.05)"
+                    backdropFilter="blur(4px)"
                     borderRadius="full"
                     align="center"
                     justify="center"
@@ -151,8 +151,8 @@ export default function HeroSection({ activeIndex }: HeroSectionProps) {
                         onClick={handleLogoutClick}
                         w={10}
                         h={10}
-                        bg="rgba(255, 255, 255, 0.1)"
-                        backdropFilter="blur(10px)"
+                        bg="rgba(255, 255, 255, 0.05)"
+                        backdropFilter="blur(4px)"
                         borderRadius="xl"
                         align="center"
                         justify="center"
@@ -173,31 +173,38 @@ export default function HeroSection({ activeIndex }: HeroSectionProps) {
                 direction="column"
                 position="relative"
                 zIndex={1}
-                gap={1}
+                gap={2}
                 textAlign="center"
                 px={6}
                 pt={8}
                 pb={12}
             >
                 <Text
-                    fontSize="md"
-                    color="rgba(255, 255, 255, 0.8)"
-                    fontWeight="400"
-                >
-                    Plan your next adventure with
-                </Text>
-                <Text
                     fontSize={{ base: '2xl', md: '3xl' }}
                     fontWeight="700"
                     lineHeight="1.2"
-                    css={{
-                        background: 'linear-gradient(to right, #a78bfa, #c4b5fd, #a78bfa)',
-                        WebkitBackgroundClip: 'text',
-                        WebkitTextFillColor: 'transparent',
-                        backgroundClip: 'text',
-                    }}
+                    color="white"
                 >
-                    {APP_NAME}, your AI travel buddy!
+                    Plan your next adventure with{' '}
+                    <Box
+                        as="span"
+                        css={{
+                            background: 'linear-gradient(to right, #a78bfa, #c4b5fd, #a78bfa)',
+                            WebkitBackgroundClip: 'text',
+                            WebkitTextFillColor: 'transparent',
+                            backgroundClip: 'text',
+                        }}
+                    >
+                        {APP_NAME}
+                    </Box>
+                </Text>
+                <Text
+                    fontSize="md"
+                    color="rgba(255, 255, 255, 0.6)"
+                    fontWeight="400"
+                    letterSpacing="0.02em"
+                >
+                    Your AI travel buddy
                 </Text>
             </Flex>
         </Box>

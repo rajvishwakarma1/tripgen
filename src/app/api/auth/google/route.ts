@@ -1,18 +1,51 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { findUserByEmail, createUser } from '@/lib/db/userService';
 import { signToken, setAuthCookie } from '@/lib/auth';
+import { OAuth2Client } from 'google-auth-library';
+
+const client = new OAuth2Client(process.env.GOOGLE_CLIENT_ID);
+
+async function verifyGoogleToken(token: string) {
+    try {
+        const ticket = await client.verifyIdToken({
+            idToken: token,
+            audience: process.env.GOOGLE_CLIENT_ID,
+        });
+        return ticket.getPayload();
+    } catch (error) {
+        console.error('Google token verification failed:', error);
+        return null;
+    }
+}
 
 export async function POST(request: NextRequest) {
     try {
         const data = await request.json();
-        const { idToken, email, name, picture } = data;
+        const { idToken, email: providedEmail, name: providedName, picture: providedPicture } = data;
 
-        // In production, you would verify the Google ID token here
-        // using Google's token verification endpoint:
-        // https://oauth2.googleapis.com/tokeninfo?id_token=YOUR_ID_TOKEN
+        let email = providedEmail;
+        let name = providedName;
+        let picture = providedPicture;
 
-        // For now, we trust the frontend-provided data
-        // TODO: Implement proper Google token verification
+        // Verify Google ID token if provided (production-ready)
+        if (idToken && process.env.GOOGLE_CLIENT_ID) {
+            const payload = await verifyGoogleToken(idToken);
+            if (!payload) {
+                return NextResponse.json(
+                    { error: 'Invalid Google token' },
+                    { status: 401 }
+                );
+            }
+            email = payload.email;
+            name = payload.name;
+            picture = payload.picture;
+        } else if (process.env.NODE_ENV === 'production') {
+            // In production, we MUST have a verified token
+            return NextResponse.json(
+                { error: 'Google ID token or Client ID missing' },
+                { status: 400 }
+            );
+        }
 
         if (!email) {
             return NextResponse.json(
@@ -28,7 +61,7 @@ export async function POST(request: NextRequest) {
             user = createUser({
                 email,
                 name: name || 'Traveler',
-                profilePicture: picture, // Google profile picture
+                profilePicture: picture,
                 provider: 'google',
                 isPhoneVerified: false,
             });

@@ -71,42 +71,48 @@ export default function SocialCTAs() {
                     {/* Left Content */}
                     <Flex direction="column" gap={2} flex={1}>
                         <Text fontSize={{ base: "xl", md: "xl" }} fontWeight="700" color="white" letterSpacing="-0.02em">
-                            Like a travel reel?
+                            Already have a travel reel?
                         </Text>
                         <Text fontSize={{ base: "sm", md: "sm" }} color="rgba(255, 255, 255, 0.6)" lineHeight="1.5">
-                            Share via <Text as="span" fontWeight="800" color="white">IG</Text> or{' '}
-                            <Text as="span" fontWeight="800" color="white">WhatsApp</Text> and we will create a custom itinerary for you
+                            Share it and get a ready-to-use itinerary
                         </Text>
                     </Flex>
 
                     {/* Right Buttons - Horizontal Row */}
-                    <Flex direction="row" gap={{ base: 2, md: 3 }} w={{ base: 'full', md: 'auto' }}>
+                    <Flex
+                        direction="row"
+                        gap={{ base: 2, md: 3 }}
+                        w={{ base: 'full', md: 'auto' }}
+                        flexWrap="wrap"
+                        justify="center"
+                    >
                         {/* Instagram Button */}
                         <Box
                             as="button"
                             onClick={handleInstagramClick}
-                            bg="rgba(196, 48, 89, 0.1)"
-                            border="1px solid rgba(196, 48, 89, 0.2)"
+                            bg="rgba(255, 255, 255, 0.05)"
+                            border="1px solid rgba(255, 255, 255, 0.1)"
                             color="white"
                             borderRadius="full"
                             flex={1}
-                            px={{ base: 2, md: 4 }}
-                            py={2.5}
+                            px={4}
+                            py={3}
                             display="flex"
                             alignItems="center"
                             justifyContent="center"
-                            gap={1.5}
+                            gap={2}
                             fontWeight="600"
-                            fontSize={{ base: "xs", md: "sm" }}
+                            fontSize="sm"
                             whiteSpace="nowrap"
                             _hover={{
-                                bg: 'rgba(196, 48, 89, 0.15)',
-                                borderColor: 'rgba(196, 48, 89, 0.4)',
+                                bg: 'rgba(255, 255, 255, 0.08)',
+                                borderColor: 'rgba(255, 255, 255, 0.2)',
                             }}
                             transition="all 0.2s"
                         >
                             <Box
-                                w={{ base: 5, md: 6 }} h={{ base: 5, md: 6 }}
+                                w={6}
+                                h={6}
                                 borderRadius="full"
                                 display="flex"
                                 alignItems="center"
@@ -115,7 +121,7 @@ export default function SocialCTAs() {
                                 overflow="hidden"
                                 flexShrink={0}
                             >
-                                <FaInstagram size={12} color="#E1306C" />
+                                <FaInstagram size={14} color="#E1306C" />
                             </Box>
                             Via Instagram
                         </Box>
@@ -124,28 +130,29 @@ export default function SocialCTAs() {
                         <Box
                             as="button"
                             onClick={handleWhatsAppClick}
-                            bg="rgba(37, 211, 102, 0.05)"
-                            border="1px solid rgba(37, 211, 102, 0.15)"
+                            bg="rgba(255, 255, 255, 0.05)"
+                            border="1px solid rgba(255, 255, 255, 0.1)"
                             color="white"
                             borderRadius="full"
                             flex={1}
-                            px={{ base: 2, md: 4 }}
-                            py={2.5}
+                            px={4}
+                            py={3}
                             display="flex"
                             alignItems="center"
                             justifyContent="center"
-                            gap={1.5}
+                            gap={2}
                             fontWeight="600"
-                            fontSize={{ base: "xs", md: "sm" }}
+                            fontSize="sm"
                             whiteSpace="nowrap"
                             _hover={{
-                                bg: 'rgba(37, 211, 102, 0.1)',
-                                borderColor: 'rgba(37, 211, 102, 0.35)',
+                                bg: 'rgba(255, 255, 255, 0.08)',
+                                borderColor: 'rgba(255, 255, 255, 0.2)',
                             }}
                             transition="all 0.2s"
                         >
                             <Box
-                                w={{ base: 5, md: 6 }} h={{ base: 5, md: 6 }}
+                                w={6}
+                                h={6}
                                 borderRadius="full"
                                 display="flex"
                                 alignItems="center"
@@ -153,7 +160,7 @@ export default function SocialCTAs() {
                                 bg="#25D366"
                                 flexShrink={0}
                             >
-                                <FaWhatsapp size={12} color="white" />
+                                <FaWhatsapp size={14} color="white" />
                             </Box>
                             Via WhatsApp
                         </Box>

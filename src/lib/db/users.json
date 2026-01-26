@@ -1,4 +1,10 @@
 {
-    "users": [],
-    "otps": []
+  "users": [],
+  "otps": [
+    {
+      "phone": "+911111111111",
+      "otp": "$2b$10$io6xIldUbzmT.DnEb3sTGO.EfMFghcJaTEbJDsYgHqnoaVRAtxPY.",
+      "expiresAt": 1769443556296
+    }
+  ]
 }

@@ -4,15 +4,21 @@ import { signToken, setAuthCookie } from '@/lib/auth';
 
 export async function POST(request: NextRequest) {
     try {
-        const { identityToken, email, name } = await request.json();
+        const { identityToken, email: providedEmail, name: providedName } = await request.json();
 
-        // In production, you would verify the Apple identity token here
-        // using Apple's public keys
-        // TODO: Implement proper Apple token verification
+        // In production, you MUST verify the Apple identity token here
+        // using Apple's public keys.
+        // TODO: Implement proper Apple token verification using 'apple-signin-auth' or similar
 
-        if (!email) {
+        let email = providedEmail;
+        let name = providedName;
+
+        // If we have a token but no email (sometimes happens on first login),
+        // we should decode the token to get the email if possible.
+
+        if (!email && process.env.NODE_ENV === 'production') {
             return NextResponse.json(
-                { error: 'Email is required' },
+                { error: 'Email is required for Apple authentication' },
                 { status: 400 }
             );
         }
