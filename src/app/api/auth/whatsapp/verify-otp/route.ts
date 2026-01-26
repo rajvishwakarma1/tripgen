@@ -29,6 +29,7 @@ export async function POST(request: NextRequest) {
 
         // OTP is valid - find or create user
         let user = findUserByPhone(cleanPhone);
+        let isNewUser = false;
 
         if (!user) {
             // Create new user
@@ -37,6 +38,7 @@ export async function POST(request: NextRequest) {
                 provider: 'whatsapp',
                 isPhoneVerified: true,
             });
+            isNewUser = true; // Only true when we just created the user
         } else {
             // Update existing user's verification status
             user = updateUser(user.id, { isPhoneVerified: true }) || user;
@@ -56,7 +58,7 @@ export async function POST(request: NextRequest) {
                 name: user.name,
                 phone: user.phone,
                 isPhoneVerified: user.isPhoneVerified,
-                isNewUser: !user.instagramHandle, // New if no Instagram set yet
+                isNewUser: isNewUser,
             },
         });
 

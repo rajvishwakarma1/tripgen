@@ -4,22 +4,31 @@ import { useState, useEffect, Suspense } from 'react';
 import { Box, Flex, Text, Input, Center, Spinner } from '@chakra-ui/react';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { FiArrowLeft, FiX } from 'react-icons/fi';
+import { useAuth } from '@/context/AuthContext';
 
 function OnboardingContent() {
     const router = useRouter();
     const searchParams = useSearchParams();
+    const { user, refreshUser } = useAuth();
     const [instagramHandle, setInstagramHandle] = useState('');
     const [whatsappNumber, setWhatsappNumber] = useState('');
     const [isVerifying, setIsVerifying] = useState(false);
     const [isVerified, setIsVerified] = useState(false);
 
-    // Pre-fill WhatsApp number from sign-in if available
+    // Pre-fill WhatsApp number from sign-in or current user if available
     useEffect(() => {
-        const phone = searchParams.get('phone');
+        let phone = searchParams.get('phone') || user?.phone;
         if (phone) {
-            setWhatsappNumber(phone);
+            // Clean the number of existing spaces first
+            const clean = phone.replace(/\s/g, '');
+            // Format for display: +XX XXXXX XXXXX
+            const formatted = clean.replace(/(\+\d{2})(\d{5})(\d+)/, '$1 $2 $3');
+            setWhatsappNumber(formatted);
         }
-    }, [searchParams]);
+    }, [searchParams, user]);
+
+    const isPhoneReadOnly = !!(searchParams.get('phone') || user?.phone);
+    const [showSkipModal, setShowSkipModal] = useState(false);
 
     const handleVerifyInstagram = async () => {
         if (!instagramHandle.trim()) {
@@ -36,18 +45,23 @@ function OnboardingContent() {
         }, 1500);
     };
 
-    const handleProceed = () => {
-        if (!instagramHandle.trim()) {
-            alert('Please enter your Instagram handle');
-            return;
-        }
-        if (!whatsappNumber.trim()) {
-            alert('Please enter your WhatsApp number');
+    const handleProceed = async () => {
+        // Check if either field is missing
+        if (!instagramHandle.trim() || !whatsappNumber.trim()) {
+            setShowSkipModal(true);
             return;
         }
         // TODO: Save user data and proceed to main app
         console.log('User data:', { instagramHandle, whatsappNumber });
-        router.push('/bucketlist');
+        await refreshUser();
+        router.push('/');
+    };
+
+    const handleSkipAndProceed = async () => {
+        setShowSkipModal(false);
+        console.log('User data (partial):', { instagramHandle, whatsappNumber });
+        await refreshUser();
+        router.push('/');
     };
 
     return (
@@ -121,7 +135,7 @@ function OnboardingContent() {
                                 p={0}
                                 py={3}
                                 _placeholder={{ color: 'rgba(255, 255, 255, 0.35)' }}
-                                _focus={{ boxShadow: 'none' }}
+                                _focus={{ boxShadow: 'none', outline: 'none' }}
                             />
                             <Box
                                 as="button"
@@ -153,23 +167,26 @@ function OnboardingContent() {
                     </Text>
                     <Box
                         bg="rgba(255, 255, 255, 0.04)"
-                        border="1px solid rgba(255, 255, 255, 0.08)"
+                        border={isPhoneReadOnly ? 'none' : '1px solid rgba(255, 255, 255, 0.08)'}
                         borderRadius="xl"
                         px={4}
                         py={3}
+                        opacity={isPhoneReadOnly ? 0.6 : 1}
                     >
                         <Input
                             type="tel"
                             placeholder="+91 98765 43210"
                             value={whatsappNumber}
                             onChange={(e) => setWhatsappNumber(e.target.value)}
+                            isReadOnly={isPhoneReadOnly}
                             bg="transparent"
                             border="none"
                             color="white"
                             fontSize="sm"
                             p={0}
                             _placeholder={{ color: 'rgba(255, 255, 255, 0.35)' }}
-                            _focus={{ boxShadow: 'none' }}
+                            _focus={{ boxShadow: 'none', outline: 'none' }}
+                            cursor={isPhoneReadOnly ? 'default' : 'text'}
                         />
                     </Box>
                 </Flex>
@@ -220,6 +237,109 @@ function OnboardingContent() {
                     Proceed to setup
                 </Box>
             </Box>
+
+            {/* Skip Modal */}
+            {showSkipModal && (
+                <Box
+                    position="fixed"
+                    top={0}
+                    left={0}
+                    right={0}
+                    bottom={0}
+                    bg="rgba(10, 10, 20, 0.9)"
+                    display="flex"
+                    alignItems="center"
+                    justifyContent="center"
+                    zIndex={1000}
+                    px={6}
+                    onClick={() => setShowSkipModal(false)}
+                >
+                    <Box
+                        bg="rgba(255, 255, 255, 0.04)"
+                        borderRadius="2xl"
+                        p={5}
+                        maxW="320px"
+                        w="full"
+                        border="1px solid rgba(255, 255, 255, 0.08)"
+                        onClick={(e: React.MouseEvent) => e.stopPropagation()}
+                    >
+                        <Text fontSize="md" fontWeight="500" color="white" mb={1}>
+                            You're missing out
+                        </Text>
+                        <Text fontSize="xs" color="rgba(255, 255, 255, 0.4)" mb={4}>
+                            Adding these details unlocks:
+                        </Text>
+
+                        <Flex direction="column" gap={3} mb={5}>
+                            {/* Show Instagram benefit only if Instagram is missing */}
+                            {!instagramHandle.trim() && (
+                                <Flex
+                                    align="center"
+                                    gap={3}
+                                    bg="rgba(255, 255, 255, 0.03)"
+                                    p={3}
+                                    borderRadius="xl"
+                                >
+                                    <Text fontSize="lg">📸</Text>
+                                    <Text fontSize="xs" color="rgba(255, 255, 255, 0.7)">
+                                        Share saved reels directly via DM
+                                    </Text>
+                                </Flex>
+                            )}
+
+                            {/* Show WhatsApp benefit only if WhatsApp is missing */}
+                            {!whatsappNumber.trim() && (
+                                <Flex
+                                    align="center"
+                                    gap={3}
+                                    bg="rgba(255, 255, 255, 0.03)"
+                                    p={3}
+                                    borderRadius="xl"
+                                >
+                                    <Text fontSize="lg">💬</Text>
+                                    <Text fontSize="xs" color="rgba(255, 255, 255, 0.7)">
+                                        Get itinerary updates on WhatsApp
+                                    </Text>
+                                </Flex>
+                            )}
+                        </Flex>
+
+                        <Flex gap={3}>
+                            <Box
+                                as="button"
+                                flex={1}
+                                py={3}
+                                borderRadius="full"
+                                bg="transparent"
+                                border="1px solid rgba(255, 255, 255, 0.1)"
+                                color="rgba(255, 255, 255, 0.5)"
+                                fontSize="xs"
+                                fontWeight="500"
+                                _hover={{ borderColor: 'rgba(255, 255, 255, 0.2)' }}
+                                transition="all 0.2s"
+                                onClick={handleSkipAndProceed}
+                            >
+                                Skip
+                            </Box>
+                            <Box
+                                as="button"
+                                flex={1}
+                                py={3}
+                                borderRadius="full"
+                                bg="white"
+                                color="gray.900"
+                                fontSize="xs"
+                                fontWeight="600"
+                                _hover={{ opacity: 0.9 }}
+                                transition="all 0.2s"
+                                onClick={() => setShowSkipModal(false)}
+                            >
+                                Complete profile
+                            </Box>
+                        </Flex>
+                    </Box>
+                </Box>
+            )}
         </Box>
     );
 }

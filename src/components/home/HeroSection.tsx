@@ -3,7 +3,7 @@
 import { useEffect } from 'react';
 import { Box, Flex, Text, Image } from '@chakra-ui/react';
 import { useRouter } from 'next/navigation';
-import { FiMessageSquare, FiLogOut, FiUser } from 'react-icons/fi';
+import { FiMessageSquare, FiUser } from 'react-icons/fi';
 import { useAuth } from '@/context/AuthContext';
 import { APP_NAME, HOME_CAROUSEL_DATA } from '@/lib/constants';
 import { motion, AnimatePresence } from 'framer-motion';
@@ -20,9 +20,7 @@ export default function HeroSection({ activeIndex }: HeroSectionProps) {
         router.push('/profile');
     };
 
-    const handleLogoutClick = async () => {
-        await logout();
-    };
+
 
     // Preload all carousel images on mount
     useEffect(() => {
@@ -144,28 +142,6 @@ export default function HeroSection({ activeIndex }: HeroSectionProps) {
                     )}
                 </Flex>
 
-                {/* Logout Button (only if logged in) */}
-                {user && (
-                    <Flex
-                        as="button"
-                        onClick={handleLogoutClick}
-                        w={10}
-                        h={10}
-                        bg="rgba(255, 255, 255, 0.05)"
-                        backdropFilter="blur(4px)"
-                        borderRadius="xl"
-                        align="center"
-                        justify="center"
-                        cursor="pointer"
-                        border="1px solid rgba(255, 255, 255, 0.15)"
-                        _hover={{
-                            bg: 'rgba(255, 255, 255, 0.2)',
-                        }}
-                        transition="all 0.2s"
-                    >
-                        <FiLogOut size={18} color="white" />
-                    </Flex>
-                )}
             </Flex>
 
             {/* Title */}

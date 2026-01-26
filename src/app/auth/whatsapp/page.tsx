@@ -5,6 +5,7 @@ import { Box, Flex, Text, Input } from '@chakra-ui/react';
 import { useRouter } from 'next/navigation';
 import { FiArrowRight, FiX, FiCheck, FiRefreshCw } from 'react-icons/fi';
 import { APP_NAME } from '@/lib/constants';
+import { useAuth } from '@/context/AuthContext';
 
 type AuthStep = 'phone' | 'otp';
 
@@ -99,13 +100,15 @@ const COUNTRIES: Country[] = [
 
 export default function WhatsAppAuthPage() {
     const router = useRouter();
+    const { refreshUser } = useAuth();
     const dropdownRef = useRef<HTMLDivElement>(null);
     const [step, setStep] = useState<AuthStep>('phone');
     const [phoneNumber, setPhoneNumber] = useState('');
     const [selectedCountry, setSelectedCountry] = useState<Country>(COUNTRIES[0]); // Default to India
     const [showCountryDropdown, setShowCountryDropdown] = useState(false);
     const [searchQuery, setSearchQuery] = useState('');
-    const [otp, setOtp] = useState('');
+    const [otp, setOtp] = useState(['', '', '', '', '', '']);
+    const otpRefs = useRef<(HTMLInputElement | null)[]>([]);
     const [isLoading, setIsLoading] = useState(false);
     const [error, setError] = useState('');
 
@@ -128,10 +131,11 @@ export default function WhatsAppAuthPage() {
         country.dialCode.includes(searchQuery)
     );
 
-    const fullPhoneNumber = `${selectedCountry.dialCode}${phoneNumber}`;
+    const fullPhoneNumber = `${selectedCountry.dialCode}${phoneNumber.replace(/\s/g, '')}`;
 
     const handleSendOTP = async () => {
-        if (!phoneNumber || phoneNumber.length < 10) {
+        const cleanNumber = phoneNumber.replace(/\s/g, '');
+        if (!cleanNumber || cleanNumber.length < 10) {
             setError('Please enter a valid 10-digit phone number');
             return;
         }
@@ -167,8 +171,9 @@ export default function WhatsAppAuthPage() {
         }
     };
 
-    const handleVerifyOTP = async () => {
-        if (!otp || otp.length !== 6) {
+    const handleVerifyOTP = async (finalOtp?: string) => {
+        const otpValue = finalOtp || otp.join('');
+        if (!otpValue || otpValue.length !== 6) {
             setError('Please enter the 6-digit OTP');
             return;
         }
@@ -180,7 +185,7 @@ export default function WhatsAppAuthPage() {
             const response = await fetch('/api/auth/whatsapp/verify-otp', {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({ phone: fullPhoneNumber, otp }),
+                body: JSON.stringify({ phone: fullPhoneNumber, otp: otpValue }),
             });
 
             const data = await response.json();
@@ -189,11 +194,15 @@ export default function WhatsAppAuthPage() {
                 throw new Error(data.error || 'Invalid OTP');
             }
 
+            // Refresh the auth context to update profile icon
+            await refreshUser();
+
             // Login successful - redirect based on whether new user
             if (data.user?.isNewUser) {
                 router.push(`/auth/onboarding?phone=${encodeURIComponent(fullPhoneNumber)}`);
             } else {
-                router.push('/bucketlist');
+                // Existing user goes to home
+                router.push('/');
             }
 
         } catch (err) {
@@ -203,8 +212,32 @@ export default function WhatsAppAuthPage() {
         }
     };
 
+    const handleOtpChange = (index: number, value: string) => {
+        if (!/^\d*$/.test(value)) return;
+
+        const newOtp = [...otp];
+        newOtp[index] = value.slice(-1);
+        setOtp(newOtp);
+
+        // Move focus to next input
+        if (value && index < 5) {
+            otpRefs.current[index + 1]?.focus();
+        }
+
+        // Auto verify if all fields filled
+        if (newOtp.every(digit => digit !== '')) {
+            handleVerifyOTP(newOtp.join(''));
+        }
+    };
+
+    const handleKeyDown = (index: number, e: React.KeyboardEvent<HTMLInputElement>) => {
+        if (e.key === 'Backspace' && !otp[index] && index > 0) {
+            otpRefs.current[index - 1]?.focus();
+        }
+    };
+
     const handleResendOTP = async () => {
-        setOtp('');
+        setOtp(['', '', '', '', '', '']);
         setError('');
         await handleSendOTP();
     };
@@ -358,14 +391,16 @@ export default function WhatsAppAuthPage() {
             >
                 <Flex direction="column" gap={4} maxW="360px" mx="auto">
                     {/* Title */}
-                    <Flex align="center" justify="center" gap={2}>
-                        <Text color="white" fontSize="lg" fontWeight="600">
-                            Sign in with
-                        </Text>
-                        <Text color="#25D366" fontSize="lg" fontWeight="700">
-                            WhatsApp
-                        </Text>
-                    </Flex>
+                    {step === 'phone' && (
+                        <Flex align="center" justify="center" gap={2}>
+                            <Text color="white" fontSize="lg" fontWeight="600">
+                                Sign in with
+                            </Text>
+                            <Text color="#25D366" fontSize="lg" fontWeight="700">
+                                WhatsApp
+                            </Text>
+                        </Flex>
+                    )}
 
                     {/* Error Message */}
                     {error && (
@@ -511,7 +546,12 @@ export default function WhatsAppAuthPage() {
                                         placeholder="98765 -----"
                                         value={phoneNumber}
                                         onChange={(e) => {
-                                            setPhoneNumber(e.target.value.replace(/\D/g, ''));
+                                            const val = e.target.value.replace(/\D/g, '');
+                                            // Format as XXXXX XXXXX
+                                            const formatted = val.length > 5
+                                                ? `${val.slice(0, 5)} ${val.slice(5, 10)}`
+                                                : val;
+                                            setPhoneNumber(formatted);
                                             setError('');
                                         }}
                                         bg="transparent"
@@ -522,7 +562,7 @@ export default function WhatsAppAuthPage() {
                                         p={0}
                                         _placeholder={{ color: 'rgba(255, 255, 255, 0.35)' }}
                                         _focus={{ boxShadow: 'none', outline: 'none' }}
-                                        maxLength={10}
+                                        maxLength={11}
                                         disabled={isLoading}
                                     />
                                 </Flex>
@@ -541,92 +581,121 @@ export default function WhatsAppAuthPage() {
                             </Flex>
                         </Box>
                     ) : (
-                        /* OTP Input */
-                        <Flex direction="column" gap={3}>
-                            <Text fontSize="sm" color="rgba(255, 255, 255, 0.6)" textAlign="center">
-                                Enter the 6-digit code sent to {fullPhoneNumber}
-                            </Text>
-                            <Box
-                                bg="rgba(255, 255, 255, 0.04)"
-                                border="1px solid rgba(255, 255, 255, 0.08)"
-                                borderRadius="xl"
-                                p={3}
-                            >
+                        /* OTP Input - Redesigned */
+                        <Flex direction="column" gap={6}>
+                            <Flex direction="column" gap={2}>
                                 <Flex align="center" gap={3}>
-                                    <Input
-                                        type="text"
-                                        placeholder="Enter OTP"
-                                        value={otp}
-                                        onChange={(e) => {
-                                            setOtp(e.target.value.replace(/\D/g, ''));
-                                            setError('');
-                                        }}
-                                        bg="transparent"
-                                        border="none"
-                                        color="white"
-                                        fontSize="lg"
-                                        fontWeight="600"
-                                        textAlign="center"
-                                        letterSpacing="0.3em"
-                                        p={0}
-                                        _placeholder={{ color: 'rgba(255, 255, 255, 0.35)', letterSpacing: 'normal' }}
-                                        _focus={{ boxShadow: 'none' }}
-                                        maxLength={6}
-                                        disabled={isLoading}
-                                    />
-
-                                    {/* Verify Button */}
                                     <Box
                                         as="button"
-                                        onClick={() => !isLoading && handleVerifyOTP()}
-                                        bg="rgba(37, 211, 102, 0.9)"
+                                        onClick={() => setStep('phone')}
                                         color="white"
-                                        p={2}
-                                        borderRadius="lg"
-                                        _hover={{ bg: 'rgba(37, 211, 102, 1)' }}
-                                        transition="all 0.2s"
-                                        cursor={isLoading ? 'not-allowed' : 'pointer'}
+                                        _hover={{ opacity: 0.8 }}
                                     >
-                                        <FiCheck size={20} />
+                                        <FiArrowRight style={{ transform: 'rotate(180deg)' }} size={24} />
                                     </Box>
+                                    <Flex align="center" gap={2}>
+                                        <Text color="white" fontSize="xl" fontWeight="600">
+                                            Verify
+                                        </Text>
+                                        <Text color="#25D366" fontSize="xl" fontWeight="700">
+                                            Whatsapp
+                                        </Text>
+                                        <Text color="white" fontSize="xl" fontWeight="600">
+                                            Code
+                                        </Text>
+                                    </Flex>
                                 </Flex>
-                            </Box>
+                                <Text fontSize="sm" color="rgba(255, 255, 255, 0.5)" lineHeight="1.6">
+                                    Please enter the code we just sent to your whatsapp{' '}
+                                    <Text as="span" color="#8b5cf6" fontWeight="500">
+                                        {selectedCountry.dialCode}******{phoneNumber.replace(/\s/g, '').slice(-3)}
+                                    </Text>
+                                </Text>
+                            </Flex>
 
-                            {/* Resend OTP */}
-                            <Flex justify="center" align="center" gap={2}>
-                                <Text fontSize="xs" color="rgba(255, 255, 255, 0.5)">
-                                    Didn't receive the code?
+                            {/* Digits Boxes */}
+                            <Flex justify="space-between" gap={2}>
+                                {otp.map((digit, index) => (
+                                    <Box
+                                        key={index}
+                                        flex={1}
+                                        aspectRatio={1}
+                                        bg="rgba(255, 255, 255, 0.04)"
+                                        border="1px solid"
+                                        borderColor={digit ? 'rgba(37, 211, 102, 0.5)' : 'rgba(255, 255, 255, 0.08)'}
+                                        borderRadius="2xl"
+                                        position="relative"
+                                        _focusWithin={{
+                                            borderColor: '#25D366',
+                                            bg: 'rgba(37, 211, 102, 0.05)'
+                                        }}
+                                        transition="all 0.2s"
+                                    >
+                                        <Input
+                                            ref={(el) => (otpRefs.current[index] = el)}
+                                            type="text"
+                                            inputMode="numeric"
+                                            maxLength={1}
+                                            value={digit}
+                                            onChange={(e) => handleOtpChange(index, e.target.value)}
+                                            onKeyDown={(e) => handleKeyDown(index, e)}
+                                            variant="unstyled"
+                                            textAlign="center"
+                                            fontSize="xl"
+                                            fontWeight="600"
+                                            color="white"
+                                            w="full"
+                                            h="full"
+                                            autoFocus={index === 0}
+                                        />
+                                        {!digit && (
+                                            <Box
+                                                position="absolute"
+                                                top="50%"
+                                                left="50%"
+                                                transform="translate(-50%, -50%)"
+                                                w="12px"
+                                                h="2px"
+                                                bg="rgba(255, 255, 255, 0.2)"
+                                                pointerEvents="none"
+                                            />
+                                        )}
+                                    </Box>
+                                ))}
+                            </Flex>
+
+                            {/* Resend Footer */}
+                            <Flex justify="space-between" align="center">
+                                <Text fontSize="md" color="rgba(255, 255, 255, 0.6)" fontWeight="500">
+                                    Didn't receive OTP?
                                 </Text>
                                 <Box
                                     as="button"
                                     onClick={() => !isLoading && handleResendOTP()}
-                                    color="rgba(139, 92, 246, 0.8)"
-                                    fontSize="xs"
-                                    fontWeight="500"
-                                    _hover={{ color: 'rgba(139, 92, 246, 1)' }}
-                                    display="flex"
-                                    alignItems="center"
-                                    gap={1}
+                                    color="#8b5cf6"
+                                    fontSize="md"
+                                    fontWeight="600"
+                                    _hover={{ opacity: 0.8 }}
                                     cursor={isLoading ? 'not-allowed' : 'pointer'}
                                 >
-                                    <FiRefreshCw size={12} />
-                                    Resend
+                                    RESEND
                                 </Box>
                             </Flex>
+
+                            {/* Terms of Service */}
+                            <Text
+                                fontSize="xs"
+                                color="rgba(255, 255, 255, 0.4)"
+                                textAlign="center"
+                                mt={2}
+                            >
+                                By continuing, you agree to our{' '}
+                                <Text as="span" textDecoration="underline" cursor="pointer">
+                                    Terms of Service
+                                </Text>
+                            </Text>
                         </Flex>
                     )}
-
-                    {/* Terms of Service */}
-                    <Text
-                        fontSize="xs"
-                        color="rgba(139, 92, 246, 0.7)"
-                        textAlign="center"
-                    >
-                        By continuing, you agree to our{' '}
-                        <Text as="span" textDecoration="underline" cursor="pointer">
-                            Terms of Service
-                        </Text>
-                    </Text>
                 </Flex>
             </Box>
         </Box>

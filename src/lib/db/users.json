@@ -1,10 +1,51 @@
 {
-  "users": [],
+  "users": [
+    {
+      "id": "user_1769454170573_4wetgq8m3",
+      "name": "Traveler",
+      "phone": "+918851010881",
+      "provider": "whatsapp",
+      "isPhoneVerified": true,
+      "isInstagramVerified": false,
+      "createdAt": "2026-01-26T19:02:50.574Z",
+      "updatedAt": "2026-01-26T19:02:50.574Z"
+    },
+    {
+      "id": "user_1769455416130_7d7txrkwg",
+      "name": "Traveler",
+      "phone": "+915849323333",
+      "provider": "whatsapp",
+      "isPhoneVerified": true,
+      "isInstagramVerified": false,
+      "createdAt": "2026-01-26T19:23:36.130Z",
+      "updatedAt": "2026-01-26T19:23:36.130Z"
+    },
+    {
+      "id": "user_1769455489493_eiitcfv3z",
+      "name": "Traveler",
+      "phone": "+911111111111",
+      "provider": "whatsapp",
+      "isPhoneVerified": true,
+      "isInstagramVerified": false,
+      "createdAt": "2026-01-26T19:24:49.493Z",
+      "updatedAt": "2026-01-26T19:25:24.641Z"
+    }
+  ],
   "otps": [
     {
-      "phone": "+911111111111",
-      "otp": "$2b$10$io6xIldUbzmT.DnEb3sTGO.EfMFghcJaTEbJDsYgHqnoaVRAtxPY.",
-      "expiresAt": 1769443556296
+      "phone": "+914543333333",
+      "otp": "$2b$10$By447cFgjWQr.fA/eG3B0OC.lYMHtCdvmw9drQqklf.vvxyhvjVMO",
+      "expiresAt": 1769456730673
+    },
+    {
+      "phone": "+916543456543",
+      "otp": "$2b$10$z0OW3R4wnFDnVCybwxMB8OI37W7fYuy9P0zJSVjjab/hT1O/ltWSu",
+      "expiresAt": 1769457380170
+    },
+    {
+      "phone": "+916767666666",
+      "otp": "$2b$10$sif0tDF6LWJYkxrbhnA0Z.5hKRIDeRcyYd2qm/N9QWoqFV659ZrQq",
+      "expiresAt": 1769457626014
     }
   ]
 }

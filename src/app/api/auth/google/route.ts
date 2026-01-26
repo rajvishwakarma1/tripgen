@@ -56,6 +56,7 @@ export async function POST(request: NextRequest) {
 
         // Find or create user
         let user = findUserByEmail(email);
+        let isNewUser = false;
 
         if (!user) {
             user = createUser({
@@ -65,6 +66,7 @@ export async function POST(request: NextRequest) {
                 provider: 'google',
                 isPhoneVerified: false,
             });
+            isNewUser = true; // Only true when we just created the user
         }
 
         // Generate JWT token
@@ -80,7 +82,7 @@ export async function POST(request: NextRequest) {
                 id: user.id,
                 name: user.name,
                 email: user.email,
-                isNewUser: !user.phone && !user.instagramHandle,
+                isNewUser: isNewUser,
             },
         });
 

@@ -53,7 +53,7 @@ const ONBOARDING_SLIDES = [
 
 export default function LoginPage() {
     const router = useRouter();
-    const { user, loading } = useAuth();
+    const { user, loading, refreshUser } = useAuth();
     const [currentSlide, setCurrentSlide] = useState(0);
 
     // Motion values for drag animation
@@ -61,10 +61,10 @@ export default function LoginPage() {
     const rotate = useTransform(x, [-200, 200], [-10, 10]);
     const opacity = useTransform(x, [-200, 0, 200], [0, 1, 0]);
 
-    // Redirect authenticated users to bucketlist
+    // Redirect authenticated users to home
     useEffect(() => {
         if (!loading && user) {
-            router.push('/bucketlist');
+            router.push('/');
         }
     }, [user, loading, router]);
 
@@ -124,10 +124,14 @@ export default function LoginPage() {
 
             if (response.ok) {
                 const data = await response.json();
+                // Refresh auth context to update profile icon
+                await refreshUser();
+
                 if (data.user?.isNewUser) {
                     router.push('/auth/onboarding');
                 } else {
-                    router.push('/bucketlist');
+                    // Existing user goes to home
+                    router.push('/');
                 }
             }
         } catch (error) {
@@ -224,14 +228,14 @@ export default function LoginPage() {
                         {/* Left Image - Instagram style */}
                         <Box
                             position="absolute"
-                            left="5%"
+                            left="2%"
                             transform="rotate(-10deg)"
                             zIndex={1}
                         >
                             <Box
-                                w="160px"
-                                h="280px"
-                                borderRadius="28px"
+                                w="clamp(120px, 35vw, 160px)"
+                                h="clamp(200px, 60vw, 280px)"
+                                borderRadius="clamp(20px, 6vw, 28px)"
                                 overflow="hidden"
                                 boxShadow="0 20px 50px rgba(0, 0, 0, 0.5)"
                                 border="3px solid rgba(255, 255, 255, 0.1)"
@@ -267,14 +271,14 @@ export default function LoginPage() {
                         {/* Right Image - YouTube style */}
                         <Box
                             position="absolute"
-                            right="5%"
+                            right="2%"
                             transform="rotate(6deg)"
                             zIndex={2}
                         >
                             <Box
-                                w="180px"
-                                h="320px"
-                                borderRadius="28px"
+                                w="clamp(140px, 40vw, 180px)"
+                                h="clamp(240px, 70vw, 320px)"
+                                borderRadius="clamp(20px, 6vw, 28px)"
                                 overflow="hidden"
                                 boxShadow="0 25px 60px rgba(0, 0, 0, 0.6)"
                                 border="3px solid rgba(255, 255, 255, 0.15)"
