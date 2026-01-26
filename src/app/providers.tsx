@@ -3,6 +3,7 @@
 import { ChakraProvider, createSystem, defaultConfig, defineConfig } from '@chakra-ui/react';
 import { ThemeProvider } from 'next-themes';
 import { AuthProvider } from '@/context/AuthContext';
+import PageTransition from '@/components/layout/PageTransition';
 
 const config = defineConfig({
     theme: {
@@ -30,7 +31,9 @@ export function Providers({ children }: { children: React.ReactNode }) {
         <ThemeProvider attribute="class" defaultTheme="dark" disableTransitionOnChange>
             <AuthProvider>
                 <ChakraProvider value={system}>
-                    {children}
+                    <PageTransition>
+                        {children}
+                    </PageTransition>
                 </ChakraProvider>
             </AuthProvider>
         </ThemeProvider>
