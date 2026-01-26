@@ -4,6 +4,7 @@ import { useState } from 'react';
 import { Box, Flex, Text } from '@chakra-ui/react';
 import { useRouter } from 'next/navigation';
 import { FiArrowLeft } from 'react-icons/fi';
+import BottomNav from '@/components/layout/BottomNav';
 import SocialCTAs from '@/components/home/SocialCTAs';
 
 type TabType = 'bucketlist' | 'itineraries' | 'chats';

@@ -44,6 +44,7 @@ export default function BottomNav() {
                             direction="column"
                             align="center"
                             justify="center"
+                            gap={1}
                             cursor="pointer"
                             onClick={() => router.push(item.path)}
                             bg={isActive ? 'rgba(255, 255, 255, 0.12)' : 'transparent'}
@@ -55,7 +56,6 @@ export default function BottomNav() {
                             _hover={{ bg: isActive ? 'rgba(255, 255, 255, 0.15)' : 'rgba(255, 255, 255, 0.08)' }}
                         >
                             <Box
-                                mb={isActive ? 0.5 : 1}
                                 transform={isActive ? 'scale(1.1)' : 'scale(1)'}
                                 transition="transform 0.2s ease"
                             >

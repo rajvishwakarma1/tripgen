@@ -7,6 +7,7 @@ import { FiArrowRight, FiX } from 'react-icons/fi';
 import { FaWhatsapp, FaApple, FaInstagram, FaYoutube } from 'react-icons/fa';
 import { FcGoogle } from 'react-icons/fc';
 import { IoLogoWhatsapp } from 'react-icons/io5';
+import { useAuth } from '@/context/AuthContext';
 import { APP_NAME } from '@/lib/constants';
 
 // Onboarding slides data
@@ -42,7 +43,15 @@ const ONBOARDING_SLIDES = [
 
 export default function BucketlistPage() {
     const router = useRouter();
+    const { user, loading } = useAuth();
     const [currentSlide, setCurrentSlide] = useState(0);
+
+    // Redirect authenticated users to my-bucketlist
+    useEffect(() => {
+        if (!loading && user) {
+            router.push('/my-bucketlist');
+        }
+    }, [user, loading, router]);
 
     // Auto-rotate carousel
     useEffect(() => {
