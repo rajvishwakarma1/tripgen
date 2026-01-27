@@ -178,7 +178,7 @@ function OnboardingContent() {
                             placeholder="+91 98765 43210"
                             value={whatsappNumber}
                             onChange={(e) => setWhatsappNumber(e.target.value)}
-                            isReadOnly={isPhoneReadOnly}
+                            readOnly={isPhoneReadOnly}
                             bg="transparent"
                             border="none"
                             color="white"

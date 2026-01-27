@@ -632,14 +632,17 @@ export default function WhatsAppAuthPage() {
                                         transition="all 0.2s"
                                     >
                                         <Input
-                                            ref={(el) => (otpRefs.current[index] = el)}
+                                            ref={(el) => { otpRefs.current[index] = el; }}
                                             type="text"
                                             inputMode="numeric"
                                             maxLength={1}
                                             value={digit}
                                             onChange={(e) => handleOtpChange(index, e.target.value)}
                                             onKeyDown={(e) => handleKeyDown(index, e)}
-                                            variant="unstyled"
+                                            bg="transparent"
+                                            border="none"
+                                            outline="none"
+                                            _focus={{ boxShadow: 'none', outline: 'none' }}
                                             textAlign="center"
                                             fontSize="xl"
                                             fontWeight="600"
